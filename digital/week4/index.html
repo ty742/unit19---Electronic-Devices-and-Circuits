@@ -462,50 +462,198 @@
         </section>
 
         <!-- =========================================================================
-             SLIDE 4: WHAT IS A KARNAUGH MAP? (2 & 3 VARIABLES WORKED EXAMPLE)
+             SLIDE 4: WHAT IS A KARNAUGH MAP? & WHY GRAY CODE?
              ========================================================================= -->
         <section class="slide" id="slide-4">
           <div class="slide-header">
-            <div class="slide-tag">PART 1: K-MAP BASICS (2 &amp; 3 VARIABLES)</div>
-            <h2 class="slide-title">3. What is a Karnaugh Map (K-Map)?</h2>
-            <div class="slide-subtitle">A visual grid method for simplifying Boolean expressions by grouping adjacent 1s — not a different algebra, just a visual shortcut!</div>
+            <div class="slide-tag">PART 1 &bull; K-MAP FUNDAMENTALS</div>
+            <h2 class="slide-title">What is a Karnaugh Map (K-Map)?</h2>
+            <div class="slide-subtitle">A visual grid that lets you simplify logic expressions by spotting patterns — no messy algebra needed!</div>
           </div>
           <div class="slide-body">
-            <div style="display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 16px; width: 100%; align-items: start;">
-              <!-- Left: Truth Table + 2-Var intro -->
-              <div style="display: flex; flex-direction: column; gap: 10px;">
-                <div class="card" style="padding: 12px 14px; border-left: 4px solid #38bdf8;">
-                  <div style="font-weight: 800; color: #38bdf8; font-size: 0.88rem; margin-bottom: 4px;">
-                    From Truth Table to 3-Variable Grid
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; align-items: stretch;">
+              <!-- Left: Plain-English Concept -->
+              <div class="card" style="padding: 14px 16px; border-left: 4px solid #38bdf8; display: flex; flex-direction: column; gap: 10px;">
+                <div class="card-title" style="color: #38bdf8;">💡 Think of a K-Map as a Visual Shortcut</div>
+                <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                  In Week 3, you simplified circuits using Boolean algebra laws (like $A \cdot B + A \cdot \overline{B} = A$). With 3 or 4 inputs, doing that by hand gets slow and easy to mess up.
+                </p>
+                <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                  A <strong>Karnaugh map (K-map)</strong> is <strong>not</strong> a new type of maths — it is simply your truth table drawn as a grid! Whenever two <strong>1</strong>s sit next to each other on the grid, one variable flips from $0$ to $1$ and cancels out automatically ($X + \overline{X} = 1$).
+                </p>
+                <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid #10b981; border-radius: 8px; padding: 10px 12px; font-size: 0.8rem; color: #a7f3d0;">
+                  <strong>How big is the grid?</strong><br>
+                  &bull; <strong>2 inputs ($A, B$):</strong> $2 \times 2 = 4$ squares<br>
+                  &bull; <strong>3 inputs ($A, B, C$):</strong> $2 \times 4 = 8$ squares<br>
+                  &bull; <strong>4 inputs ($A, B, C, D$):</strong> $4 \times 4 = 16$ squares
+                </div>
+              </div>
+
+              <!-- Right: Why Gray Code? -->
+              <div class="card" style="padding: 14px 16px; border-left: 4px solid #fbbf24; display: flex; flex-direction: column; gap: 10px;">
+                <div class="card-title" style="color: #fbbf24;">🔢 Why We Order Columns 00, 01, 11, 10 (Gray Code)</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+                  For the grid shortcut to work, <strong>only ONE digit can change</strong> when you step from one square to its neighbour:
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: var(--font-mono); font-size: 0.82rem;">
+                  <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; border-radius: 8px; padding: 10px;">
+                    <div style="color: #f87171; font-weight: 800; margin-bottom: 4px;">❌ Normal Binary</div>
+                    <code>00</code> &rarr; <code>01</code> (1 bit changes)<br>
+                    <code>01</code> &rarr; <code style="color:#f87171;">10</code> (<strong>2 bits change!</strong>)<br>
+                    <code>10</code> &rarr; <code>11</code> (1 bit changes)
                   </div>
-                  <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.45; margin: 0 0 8px 0;">
-                    Instead of manipulating algebraic laws, we copy the $1$s from a truth table into a grid (2-var = $2\times 2$, 3-var = $2\times 4$, 4-var = $4\times 4$). Look at this 3-input example:
-                  </p>
-                  <table style="width: 100%; border-collapse: collapse; font-size: 0.75rem; font-family: var(--font-mono); text-align: center;">
-                    <thead>
-                      <tr style="border-bottom: 2px solid #334155; color: #94a3b8;">
-                        <th>A</th><th>B</th><th>C</th><th style="color: #34d399;">Output</th>
+                  <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: 8px; padding: 10px;">
+                    <div style="color: #34d399; font-weight: 800; margin-bottom: 4px;">✅ Gray Code</div>
+                    <code>00</code> &rarr; <code>01</code> (1 bit changes)<br>
+                    <code>01</code> &rarr; <code style="color:#34d399;">11</code> (1 bit changes)<br>
+                    <code>11</code> &rarr; <code style="color:#34d399;">10</code> (1 bit changes)
+                  </div>
+                </div>
+                <p style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.45; margin: 0;">
+                  Notice that <code>10</code> and <code>00</code> also differ by only 1 bit — so the <strong>left edge wraps around to touch the right edge</strong>!
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 5: 2-VARIABLE K-MAPS — WORKED EXAMPLES & FILL-IN PRACTICE
+             ========================================================================= -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-tag">WORKED EXAMPLES &bull; 2-VARIABLE K-MAPS</div>
+            <h2 class="slide-title">2-Variable K-Maps: Step-by-Step Examples</h2>
+            <div class="slide-subtitle">Start small with a 2×2 grid: circle neighbouring 1s in pairs, keep what stays the same, and drop what changes!</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; align-items: stretch;">
+              <!-- Worked Example 1 (2-Var) -->
+              <div class="card" style="padding: 12px 14px; border-left: 4px solid #38bdf8;">
+                <div class="card-title" style="color: #38bdf8; margin-bottom: 6px;">🧪 Worked Example 1: One Pair of 1s</div>
+                <div style="display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 10px; align-items: center;">
+                  <table style="width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.84rem; text-align: center;">
+                    <thead><tr style="color:#94a3b8;"><th>A \ B</th><th>0</th><th>1</th></tr></thead>
+                    <tbody>
+                      <tr>
+                        <th style="color:#c084fc; padding:4px;">0</th>
+                        <td style="border:1px solid #334155; padding:6px; color:#64748b;">0</td>
+                        <td style="border:1px solid #334155; padding:6px; color:#64748b;">0</td>
                       </tr>
-                    </thead>
-                    <tbody style="color: #cbd5e1;">
-                      <tr style="border-bottom: 1px solid rgba(51,65,85,0.35);"><td>0</td><td>0</td><td>0</td><td>0</td></tr>
-                      <tr style="border-bottom: 1px solid rgba(51,65,85,0.35);"><td>0</td><td>0</td><td>1</td><td style="color:#34d399;font-weight:800;">1</td></tr>
-                      <tr style="border-bottom: 1px solid rgba(51,65,85,0.35);"><td>0</td><td>1</td><td>0</td><td>0</td></tr>
-                      <tr style="border-bottom: 1px solid rgba(51,65,85,0.35);"><td>0</td><td>1</td><td>1</td><td style="color:#34d399;font-weight:800;">1</td></tr>
-                      <tr style="border-bottom: 1px solid rgba(51,65,85,0.35);"><td>1</td><td>0</td><td>0</td><td>0</td></tr>
-                      <tr style="border-bottom: 1px solid rgba(51,65,85,0.35);"><td>1</td><td>0</td><td>1</td><td style="color:#34d399;font-weight:800;">1</td></tr>
-                      <tr style="border-bottom: 1px solid rgba(51,65,85,0.35);"><td>1</td><td>1</td><td>0</td><td style="color:#34d399;font-weight:800;">1</td></tr>
-                      <tr><td>1</td><td>1</td><td>1</td><td style="color:#34d399;font-weight:800;">1</td></tr>
+                      <tr>
+                        <th style="color:#c084fc; padding:4px;">1</th>
+                        <td style="border:2px solid #38bdf8; background:rgba(56,189,248,0.2); padding:6px; color:#38bdf8; font-weight:800;">1</td>
+                        <td style="border:2px solid #38bdf8; background:rgba(56,189,248,0.2); padding:6px; color:#38bdf8; font-weight:800;">1</td>
+                      </tr>
                     </tbody>
                   </table>
+                  <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45;">
+                    &bull; <strong>Group:</strong> One blue pair across row $A = 1$.<br>
+                    &bull; $A$ stays <strong>1</strong>; $B$ changes ($0 \to 1$), so <strong>drop $B$</strong>!<br>
+                    &bull; <strong style="color:#38bdf8;">Result: $Y = A$</strong>
+                  </div>
                 </div>
+              </div>
+
+              <!-- Worked Example 2 (2-Var Overlapping) -->
+              <div class="card" style="padding: 12px 14px; border-left: 4px solid #10b981;">
+                <div class="card-title" style="color: #34d399; margin-bottom: 6px;">🧪 Worked Example 2: Overlapping Pairs</div>
+                <div style="display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 10px; align-items: center;">
+                  <table style="width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.84rem; text-align: center;">
+                    <thead><tr style="color:#94a3b8;"><th>A \ B</th><th>0</th><th>1</th></tr></thead>
+                    <tbody>
+                      <tr>
+                        <th style="color:#c084fc; padding:4px;">0</th>
+                        <td style="border:1px solid #334155; padding:6px; color:#64748b;">0</td>
+                        <td style="border:2px solid #f59e0b; background:rgba(245,158,11,0.2); padding:6px; color:#fbbf24; font-weight:800;">1</td>
+                      </tr>
+                      <tr>
+                        <th style="color:#c084fc; padding:4px;">1</th>
+                        <td style="border:2px solid #10b981; background:rgba(16,185,129,0.2); padding:6px; color:#34d399; font-weight:800;">1</td>
+                        <td style="border:2px solid #f59e0b; background:rgba(16,185,129,0.2); padding:6px; color:#34d399; font-weight:800;">1</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45;">
+                    &bull; <strong>Green pair</strong> (row $A=1$) &rarr; <strong>$A$</strong>.<br>
+                    &bull; <strong>Amber pair</strong> (col $B=1$, reusing $(1,1)$!) &rarr; <strong>$B$</strong>.<br>
+                    &bull; <strong style="color:#34d399;">Result: $Y = A + B$</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fill-in-the-Blank Practice for 2-Var K-Maps -->
+            <div class="card" style="margin-top: 12px; width: 100%; padding: 10px 14px;">
+              <div style="font-weight: 800; color: #ffffff; font-size: 0.86rem; margin-bottom: 8px;">
+                ✍️ Your Turn — Read These 2-Variable K-Maps (Type Your Answer):
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="self-check-card" data-expected="B" data-type="exact" data-hint="A changes (0 to 1), while B stays 1 in both cells!" style="background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 12px;">
+                  <div style="font-size: 0.78rem; color: #cbd5e1; margin-bottom: 6px;">1. A pair of $1$s sits in column $B = 1$ at $(A=0, B=1)$ and $(A=1, B=1)$. Simplified expression $Y =$ ?</div>
+                  <div style="display: flex; gap: 6px;">
+                    <input type="text" class="self-check-input" placeholder="e.g. A or !A" style="width: 100%; padding: 4px 8px; font-size: 0.8rem;">
+                    <button class="self-check-btn btn btn-primary" style="padding: 4px 10px; font-size: 0.74rem;">Check</button>
+                  </div>
+                  <div class="self-check-feedback" style="font-size: 0.72rem; margin-top: 4px;"></div>
+                </div>
+
+                <div class="self-check-card" data-expected="!A" data-type="exact" data-hint="B changes (0 to 1), while A stays 0 (!A). Type !A." style="background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 12px;">
+                  <div style="font-size: 0.78rem; color: #cbd5e1; margin-bottom: 6px;">2. A pair of $1$s sits in row $A = 0$ at $(A=0, B=0)$ and $(A=0, B=1)$. Simplified expression $Y =$ ? (use <code>!</code> for NOT)</div>
+                  <div style="display: flex; gap: 6px;">
+                    <input type="text" class="self-check-input" placeholder="e.g. !A" style="width: 100%; padding: 4px 8px; font-size: 0.8rem;">
+                    <button class="self-check-btn btn btn-primary" style="padding: 4px 10px; font-size: 0.74rem;">Check</button>
+                  </div>
+                  <div class="self-check-feedback" style="font-size: 0.72rem; margin-top: 4px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 6: 3-VARIABLE K-MAP — WORKED EXAMPLE 1 (Y = C + A·B)
+             ========================================================================= -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-tag">WORKED EXAMPLE 1 &bull; 3-VARIABLE K-MAP</div>
+            <h2 class="slide-title">3-Variable K-Map: Step-by-Step Worked Example</h2>
+            <div class="slide-subtitle">Copy the 1s from the 3-input truth table into the 2×4 grid, then group them to find the minimal expression.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 16px; width: 100%; align-items: start;">
+              <!-- Left: Truth Table -->
+              <div class="card" style="padding: 12px 14px; border-left: 4px solid #38bdf8;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.88rem; margin-bottom: 4px;">
+                  Step 0: Start with the Truth Table
+                </div>
+                <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.4; margin: 0 0 8px 0;">
+                  Look at each row where <strong>Output = 1</strong> and place a <strong>1</strong> in the matching box of the K-map on the right:
+                </p>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.75rem; font-family: var(--font-mono); text-align: center;">
+                  <thead>
+                    <tr style="border-bottom: 2px solid #334155; color: #94a3b8;">
+                      <th>A</th><th>B</th><th>C</th><th style="color: #34d399;">Output</th>
+                    </tr>
+                  </thead>
+                  <tbody style="color: #cbd5e1;">
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.35);"><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.35);"><td>0</td><td>0</td><td>1</td><td style="color:#34d399;font-weight:800;">1</td></tr>
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.35);"><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.35);"><td>0</td><td>1</td><td>1</td><td style="color:#34d399;font-weight:800;">1</td></tr>
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.35);"><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.35);"><td>1</td><td>0</td><td>1</td><td style="color:#34d399;font-weight:800;">1</td></tr>
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.35);"><td>1</td><td>1</td><td>0</td><td style="color:#34d399;font-weight:800;">1</td></tr>
+                    <tr><td>1</td><td>1</td><td>1</td><td style="color:#34d399;font-weight:800;">1</td></tr>
+                  </tbody>
+                </table>
               </div>
 
               <!-- Right: 3-Variable K-Map Grid + 3 Steps -->
               <div style="display: flex; flex-direction: column; gap: 10px;">
                 <div class="card" style="padding: 12px 14px;">
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <span style="font-weight: 800; color: #ffffff; font-size: 0.88rem;">3-Variable K-Map (Columns use Gray Code)</span>
+                    <span style="font-weight: 800; color: #ffffff; font-size: 0.88rem;">3-Variable K-Map (Gray Code Columns)</span>
                     <span style="font-family: var(--font-mono); font-size: 0.74rem; color: #fbbf24;">00 &rarr; 01 &rarr; 11 &rarr; 10</span>
                   </div>
                   <table style="width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.88rem; text-align: center;">
@@ -540,9 +688,9 @@
                 <!-- 3 Clear Steps -->
                 <div class="card" style="padding: 12px 14px; border-left: 4px solid #10b981;">
                   <div style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">
-                    <strong style="color: #34d399;">Step 1 (Green Group of 4):</strong> Group the four $1$s in columns <code>01</code> &amp; <code>11</code>. Here $A$ changes, $B$ changes, and only <strong>$C=1$ stays constant</strong> &rarr; Term: <strong>$C$</strong>.<br>
-                    <strong style="color: #fbbf24;">Step 2 (Amber Pair of 2):</strong> Group the remaining $1$ at $(A=1, BC=10)$ with its left neighbour $(A=1, BC=11)$. $C$ changes, while <strong>$A=1, B=1$ stay constant</strong> &rarr; Term: <strong>$A \cdot B$</strong>.<br>
-                    <strong style="color: #ffffff;">Step 3 (Combine with OR):</strong> $$\text{Output} = C + (A \cdot B)$$
+                    <strong style="color: #34d399;">Step 1 (Green Group of 4):</strong> Group the four $1$s in columns <code>01</code> &amp; <code>11</code>. Here $A$ changes, $B$ changes, and only <strong>$C=1$ stays the same</strong> &rarr; Term: <strong>$C$</strong>.<br>
+                    <strong style="color: #fbbf24;">Step 2 (Amber Pair of 2):</strong> Group the remaining $1$ at $(A=1, BC=10)$ with its neighbour $(A=1, BC=11)$. $C$ changes, while <strong>$A=1, B=1$ stay the same</strong> &rarr; Term: <strong>$A \cdot B$</strong>.<br>
+                    <strong style="color: #ffffff;">Step 3 (Join with OR):</strong> $$\text{Output} = C + (A \cdot B)$$
                   </div>
                 </div>
               </div>
@@ -551,62 +699,91 @@
         </section>
 
         <!-- =========================================================================
-             SLIDE 5: THE ANATOMY OF A 4-VARIABLE K-MAP & GRAY CODE MAGIC
+             SLIDE 7: 3-VARIABLE K-MAP — WORKED EXAMPLE 2 (EDGE WRAP-AROUND) & PRACTICE
              ========================================================================= -->
-        <section class="slide" id="slide-5">
+        <section class="slide" id="slide-7">
           <div class="slide-header">
-            <div class="slide-tag">K-MAP ANATOMY &bull; GRAY CODE</div>
-            <h2 class="slide-title">K-Map Anatomy &amp; Gray Code Structure</h2>
-            <div class="slide-subtitle">Understand why coordinates are ordered 00, 01, 11, 10 instead of normal binary counting.</div>
+            <div class="slide-tag">WORKED EXAMPLE 2 &bull; EDGE WRAP-AROUND</div>
+            <h2 class="slide-title">3-Variable K-Map: Wrap-Around &amp; Practice</h2>
+            <div class="slide-subtitle">The left and right edges of a K-map touch each other — just like rolling a sheet of paper into a tube!</div>
           </div>
           <div class="slide-body">
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; align-items: start;">
-              <!-- Visual Card: Standard Binary vs Gray Code -->
-              <div class="card" style="padding: 16px;">
-                <div class="card-title">🔢 The Gray Code Transition Matrix</div>
-                <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;">
-                  Notice what happens when counting from 1 to 2 in normal binary vs Gray code:
-                </p>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: var(--font-mono); font-size: 0.85rem;">
-                  <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; border-radius: 8px; padding: 10px;">
-                    <div style="color: #f87171; font-weight: 800; margin-bottom: 4px;">Standard Binary</div>
-                    0: <code>00</code><br>
-                    1: <code>01</code><br>
-                    2: <code style="color: #ef4444;">10</code> (2 bits change!)<br>
-                    3: <code>11</code>
-                  </div>
-
-                  <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: 8px; padding: 10px;">
-                    <div style="color: #34d399; font-weight: 800; margin-bottom: 4px;">Gray Code</div>
-                    0: <code>00</code><br>
-                    1: <code>01</code><br>
-                    2: <code style="color: #34d399;">11</code> (Only 1 bit changes!)<br>
-                    3: <code style="color: #34d399;">10</code> (Only 1 bit changes!)
-                  </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; align-items: stretch;">
+              <!-- Left: Wrap-Around K-Map Grid -->
+              <div class="card" style="padding: 12px 14px; border-left: 4px solid #a855f7;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <span style="font-weight: 800; color: #c084fc; font-size: 0.88rem;">🧪 Worked Example 2: Edge Wrap-Around Quad</span>
                 </div>
-
-                <div style="margin-top: 12px; font-size: 0.82rem; color: #94a3b8; line-height: 1.45;">
-                  ⚡ <strong>Crucial Consequence:</strong> Because only 1 variable changes state between adjacent cells, two adjacent 1s represent terms like $(A \cdot B \cdot C) + (A \cdot B \cdot \overline{C}) = A \cdot B \cdot (C + \overline{C}) = A \cdot B$!
+                <table style="width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.88rem; text-align: center; margin-bottom: 8px;">
+                  <thead>
+                    <tr style="color: #94a3b8;">
+                      <th style="padding: 5px; color: #fbbf24;">A \ BC</th>
+                      <th style="padding: 5px; color: #c084fc;">00</th>
+                      <th style="padding: 5px;">01</th>
+                      <th style="padding: 5px;">11</th>
+                      <th style="padding: 5px; color: #c084fc;">10</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th style="padding: 6px; color: #c084fc;">0</th>
+                      <td style="border: 2px solid #a855f7; background: rgba(168,85,247,0.22); padding: 8px; color: #e9d5ff; font-weight: 800;">1</td>
+                      <td style="border: 1px solid #334155; padding: 8px; color: #64748b;">0</td>
+                      <td style="border: 1px solid #334155; padding: 8px; color: #64748b;">0</td>
+                      <td style="border: 2px solid #a855f7; background: rgba(168,85,247,0.22); padding: 8px; color: #e9d5ff; font-weight: 800;">1</td>
+                    </tr>
+                    <tr>
+                      <th style="padding: 6px; color: #c084fc;">1</th>
+                      <td style="border: 2px solid #a855f7; background: rgba(168,85,247,0.22); padding: 8px; color: #e9d5ff; font-weight: 800;">1</td>
+                      <td style="border: 1px solid #334155; padding: 8px; color: #64748b;">0</td>
+                      <td style="border: 1px solid #334155; padding: 8px; color: #64748b;">0</td>
+                      <td style="border: 2px solid #a855f7; background: rgba(168,85,247,0.22); padding: 8px; color: #e9d5ff; font-weight: 800;">1</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45;">
+                  &bull; Column <code>00</code> and Column <code>10</code> wrap around to form <strong>one 4-cell quad</strong>!<br>
+                  &bull; $A$ changes ($0 \to 1$) &amp; $B$ changes ($0 \to 1$) &rarr; both drop out.<br>
+                  &bull; Only <strong>$C = 0$</strong> stays the same &rarr; <strong style="color:#c084fc;">Result: $Y = \overline{C}$</strong>!
                 </div>
               </div>
 
-              <!-- Visual K-Map Structure Diagram -->
-              <div style="display: flex; flex-direction: column; gap: 8px;">
-                <img src="images/kmap-structure.svg" alt="4-Variable Karnaugh Map Anatomy and 5 Golden Grouping Rules" style="width: 100%; border-radius: 10px; border: 1px solid #334155;">
+              <!-- Right: Fill-in-the-Blank 3-Var Practice -->
+              <div class="card" style="padding: 12px 14px; border-left: 4px solid #38bdf8; display: flex; flex-direction: column; justify-content: space-between;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.88rem; margin-bottom: 6px;">
+                  ✍️ Your Turn — Read These 3-Variable Groups (Use <code>!</code> for NOT)
+                </div>
+
+                <div class="self-check-card" data-expected="!A" data-type="exact" data-hint="In row A=0 across all 4 columns, B and C both change (00, 01, 11, 10), while A stays 0 (!A)." style="background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;">
+                  <div style="font-size: 0.78rem; color: #cbd5e1; margin-bottom: 6px;">1. A quad of four $1$s fills the entire top row ($A = 0$, all $BC$ columns). Simplified term = ?</div>
+                  <div style="display: flex; gap: 6px;">
+                    <input type="text" class="self-check-input" placeholder="e.g. !A" style="width: 100%; padding: 4px 8px; font-size: 0.8rem;">
+                    <button class="self-check-btn btn btn-primary" style="padding: 4px 10px; font-size: 0.74rem;">Check</button>
+                  </div>
+                  <div class="self-check-feedback" style="font-size: 0.72rem; margin-top: 4px;"></div>
+                </div>
+
+                <div class="self-check-card" data-expected="B·C" data-type="exact" data-hint="A changes (0 to 1), while B=1 and C=1 stay constant. Type B·C." style="background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px;">
+                  <div style="font-size: 0.78rem; color: #cbd5e1; margin-bottom: 6px;">2. A vertical pair of two $1$s sits in column $BC = 11$ ($A=0$ and $A=1$). Simplified term = ? (use <code>·</code>, e.g. <code>B·C</code>)</div>
+                  <div style="display: flex; gap: 6px;">
+                    <input type="text" class="self-check-input" placeholder="e.g. B·C" style="width: 100%; padding: 4px 8px; font-size: 0.8rem;">
+                    <button class="self-check-btn btn btn-primary" style="padding: 4px 10px; font-size: 0.74rem;">Check</button>
+                  </div>
+                  <div class="self-check-feedback" style="font-size: 0.72rem; margin-top: 4px;"></div>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
         <!-- =========================================================================
-             SLIDE 5: THE 5 GOLDEN GROUPING RULES
+             SLIDE 8: THE 5 GOLDEN GROUPING RULES
              ========================================================================= -->
-        <section class="slide" id="slide-6">
+        <section class="slide" id="slide-8">
           <div class="slide-header">
             <div class="slide-tag">SYSTEMATIC METHOD &bull; THE 5 RULES</div>
             <h2 class="slide-title">The 5 Golden Rules of K-Map Grouping</h2>
-            <div class="slide-subtitle">Follow these five strict rules to guarantee you find the absolute minimal Boolean expression.</div>
+            <div class="slide-subtitle">Follow these five simple rules on any 2, 3, or 4-variable K-map to guarantee the smallest possible circuit.</div>
           </div>
           <div class="slide-body">
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%;">
@@ -632,7 +809,7 @@
                   $1 \times 2, 2 \times 2, 2 \times 4, 4 \times 4$
                 </div>
                 <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
-                  No diagonal lines, L-shapes, or triangular groups. Groups must form continuous rectangular blocks.
+                  No diagonal lines or L-shapes! Groups must form straight rectangular or square blocks.
                 </p>
               </div>
 
@@ -642,46 +819,46 @@
                   3. Make Groups as Large as Possible
                 </div>
                 <div style="font-family: var(--font-mono); font-size: 1.05rem; color: #ffffff; margin-bottom: 6px;">
-                  Max Size = Minimum Gates
+                  Bigger Group = Fewer Gates
                 </div>
                 <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
-                  Always look for octets (8) first, then quads (4), then pairs (2). Larger groups eliminate more input variables!
+                  Always look for groups of 8 first, then 4, then 2. Bigger groups cancel out more input letters!
                 </p>
               </div>
 
               <!-- Rule 4 -->
               <div class="card" style="padding: 14px; border-top: 3px solid #a855f7;">
                 <div style="font-weight: 800; color: #c084fc; font-size: 0.92rem; margin-bottom: 6px;">
-                  4. Torus Edge Wrap-Around
+                  4. Edge Wrap-Around
                 </div>
                 <div style="font-family: var(--font-mono); font-size: 1.05rem; color: #ffffff; margin-bottom: 6px;">
                   Left $\leftrightarrow$ Right | Top $\leftrightarrow$ Bottom
                 </div>
                 <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
-                  The map is a torus (donut). The far-left column is adjacent to the far-right column; the top row is adjacent to the bottom row!
+                  The far-left column touches the far-right column, and the top row touches the bottom row (so all 4 corners can group together!).
                 </p>
               </div>
 
               <!-- Rule 5 -->
               <div class="card" style="padding: 14px; border-top: 3px solid #ef4444;">
                 <div style="font-weight: 800; color: #f87171; font-size: 0.92rem; margin-bottom: 6px;">
-                  5. Overlap is Allowed &amp; Encouraged
+                  5. Overlap is Allowed &amp; Helpful
                 </div>
                 <div style="font-family: var(--font-mono); font-size: 1.05rem; color: #ffffff; margin-bottom: 6px;">
                   Share 1s for Bigger Groups
                 </div>
                 <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
-                  You can include a cell in multiple groups if it helps make another group larger. (Remember: $1 + 1 = 1$ in Boolean logic!).
+                  You can reuse a $1$ in more than one group if it helps you make a bigger group!
                 </p>
               </div>
 
               <!-- Rule Summary -->
               <div class="card" style="padding: 14px; border-top: 3px solid #06b6d4; background: rgba(6, 182, 212, 0.08);">
                 <div style="font-weight: 800; color: #22d3ee; font-size: 0.92rem; margin-bottom: 6px;">
-                  ⚡ Quick Summary Rule
+                  ⚡ Golden Check
                 </div>
                 <p style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.45; margin: 0;">
-                  Every single Logic 1 must be covered by at least one group. But avoid redundant groups where every 1 is already covered by larger groups!
+                  Make sure every single <strong>1</strong> is inside at least one group, and never draw an extra group if all of its 1s are already covered!
                 </p>
               </div>
             </div>
@@ -689,9 +866,47 @@
         </section>
 
         <!-- =========================================================================
-             SLIDE 6: INDUSTRIAL SCENARIO — 4-SENSOR CONVEYOR SORTER
+             SLIDE 9: SCALING UP — 4-VARIABLE K-MAP ANATOMY
              ========================================================================= -->
-        <section class="slide" id="slide-7">
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-tag">PART 2 &bull; 4-VARIABLE K-MAPS</div>
+            <h2 class="slide-title">Scaling Up: 4-Variable K-Map Anatomy (16 Cells)</h2>
+            <div class="slide-subtitle">With 4 inputs ($A, B, C, D$), we use Gray code on BOTH the rows ($AB$) and the columns ($CD$).</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 16px; width: 100%; align-items: center;">
+              <!-- Left: Easy Guide -->
+              <div class="card" style="padding: 14px 16px; border-left: 4px solid #38bdf8;">
+                <div class="card-title" style="color: #38bdf8;">🧭 How Many Letters Drop Out?</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0 0 10px 0;">
+                  In a 4-variable K-map, each ungrouped cell has all 4 letters (like $A\cdot B\cdot C\cdot D$). Grouping cancels letters:
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.82rem;">
+                  <div style="background: #0f172a; padding: 8px 10px; border-radius: 6px; border-left: 3px solid #38bdf8;">
+                    <strong>Group of 2 (Pair):</strong> Drops <strong>1 letter</strong> &rarr; 3 letters left
+                  </div>
+                  <div style="background: #0f172a; padding: 8px 10px; border-radius: 6px; border-left: 3px solid #10b981;">
+                    <strong>Group of 4 (Quad):</strong> Drops <strong>2 letters</strong> &rarr; 2 letters left
+                  </div>
+                  <div style="background: #0f172a; padding: 8px 10px; border-radius: 6px; border-left: 3px solid #f59e0b;">
+                    <strong>Group of 8 (Octet):</strong> Drops <strong>3 letters</strong> &rarr; 1 letter left
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: 4-Variable Anatomy SVG -->
+              <div>
+                <img src="images/kmap-structure.svg" alt="4-Variable Karnaugh Map Anatomy and 5 Golden Grouping Rules" style="width: 100%; border-radius: 10px; border: 1px solid #334155;">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 10: INDUSTRIAL SCENARIO — 4-SENSOR CONVEYOR SORTER
+             ========================================================================= -->
+        <section class="slide" id="slide-10">
           <div class="slide-header">
             <div class="slide-tag">ENGINEERING CHALLENGE &bull; 4-SENSOR SYSTEM</div>
             <h2 class="slide-title">The Workplace Challenge: 4-Sensor Sorter</h2>
@@ -777,7 +992,7 @@
         <!-- =========================================================================
              SLIDE 7: INTERACTIVE 4-VARIABLE K-MAP SOLVER TOOL
              ========================================================================= -->
-        <section class="slide" id="slide-8">
+        <section class="slide" id="slide-11">
           <div class="slide-header">
             <div class="slide-tag">INTERACTIVE TOOL &bull; K-MAP SOLVER</div>
             <h2 class="slide-title">Interactive 4-Variable K-Map Solver</h2>
@@ -876,7 +1091,7 @@
         <!-- =========================================================================
              SLIDE 9: GATE COUNT CHALLENGE: HARDWARE COMPARISON
              ========================================================================= -->
-        <section class="slide" id="slide-9">
+        <section class="slide" id="slide-12">
           <div class="slide-header">
             <div class="slide-tag">ENGINEERING CHALLENGE &bull; GATE COUNT AUDIT</div>
             <h2 class="slide-title">The Gate Count Challenge: Before vs. After</h2>
@@ -941,7 +1156,7 @@
         <!-- =========================================================================
              SLIDE 11: TINKERCAD / MULTISIM SIMULATION & GATE COUNT COMPARISON
              ========================================================================= -->
-        <section class="slide" id="slide-10">
+        <section class="slide" id="slide-13">
           <div class="slide-header">
             <div class="slide-tag">VIRTUAL PROTOTYPING &bull; 45–60 MINUTES</div>
             <h2 class="slide-title">Tinkercad / Multisim Simulation: Build &amp; Compare</h2>
@@ -986,7 +1201,7 @@
         <!-- =========================================================================
              SLIDE 11: PHYSICAL BREADBOARD BUILD
              ========================================================================= -->
-        <section class="slide" id="slide-11">
+        <section class="slide" id="slide-14">
           <div class="slide-header">
             <div class="slide-tag">PRACTICAL HARDWARE BUILD &bull; BENCH ASSEMBLY</div>
             <h2 class="slide-title">Physical Breadboard Build</h2>
@@ -1026,7 +1241,7 @@
         <!-- =========================================================================
              SLIDE 12: TROUBLESHOOTING & BOUNDARY CASE TESTING
              ========================================================================= -->
-        <section class="slide" id="slide-12">
+        <section class="slide" id="slide-15">
           <div class="slide-header">
             <div class="slide-tag">BENCH DIAGNOSTICS &bull; TROUBLESHOOTING</div>
             <h2 class="slide-title">Circuit Fault-Finding &amp; Diagnostics</h2>
@@ -1100,7 +1315,7 @@
         <!-- =========================================================================
              SLIDE 13: ENGINEER EXIT TICKET & PoE B04 WRAP-UP
              ========================================================================= -->
-        <section class="slide" id="slide-13">
+        <section class="slide" id="slide-16">
           <div class="slide-header">
             <div class="slide-tag">END OF LESSON &bull; FORMATIVE ASSESSMENT</div>
             <h2 class="slide-title">Engineer Exit Ticket: Week 4</h2>
@@ -1169,7 +1384,7 @@
         <!-- =========================================================================
              SLIDE 15: PRACTICE QUESTIONS — KARNAUGH MAPS (2, 3 & 4 VARIABLES)
              ========================================================================= -->
-        <section class="slide" id="slide-14">
+        <section class="slide" id="slide-17">
           <div class="slide-header">
             <div class="slide-tag">INDEPENDENT PRACTICE &bull; KARNAUGH MAPS</div>
             <h2 class="slide-title">Practice Questions: K-Map Grouping &amp; Minimisation</h2>
@@ -1265,7 +1480,7 @@
         <div class="nav-controls">
           <button class="nav-btn" id="prev-slide" title="Previous Slide (Left Arrow)">◀</button>
           <button class="nav-btn" id="next-slide" title="Next Slide (Right Arrow)">▶</button>
-          <span class="slide-counter" id="slide-counter">1 / 14</span>
+          <span class="slide-counter" id="slide-counter">1 / 17</span>
         </div>
 
         <div class="progress-bar-container">

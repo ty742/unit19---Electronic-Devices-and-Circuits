@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" width="100%" height="100%">
+  <rect width="880" height="260" rx="12" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Left: Combinational Logic (No Memory) -->
+  <g transform="translate(20, 20)">
+    <rect width="400" height="220" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="0" y="0" width="400" height="34" rx="10" fill="rgba(56, 189, 248, 0.15)"/>
+    <text x="200" y="22" fill="#38bdf8" font-family="'Inter', sans-serif" font-weight="800" font-size="12.5" text-anchor="middle">COMBINATIONAL LOGIC (NO MEMORY)</text>
+
+    <!-- Inputs -->
+    <text x="25" y="100" fill="#cbd5e1" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="700">Inputs</text>
+    <line x1="78" y1="96" x2="128" y2="96" stroke="#38bdf8" stroke-width="2.5"/>
+    <polygon points="124,91 134,96 124,101" fill="#38bdf8"/>
+
+    <!-- Logic Block -->
+    <rect x="135" y="66" width="130" height="60" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+    <text x="200" y="92" fill="#ffffff" font-family="'Inter', sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">Logic Gates</text>
+    <text x="200" y="109" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9.5" text-anchor="middle">(AND, OR, NOT)</text>
+
+    <!-- Output -->
+    <line x1="265" y1="96" x2="315" y2="96" stroke="#10b981" stroke-width="2.5"/>
+    <polygon points="311,91 321,96 311,101" fill="#10b981"/>
+    <text x="328" y="100" fill="#34d399" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="700">Output</text>
+
+    <rect x="20" y="148" width="360" height="54" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="200" y="170" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="700" text-anchor="middle">Output depends ONLY on present inputs.</text>
+    <text x="200" y="188" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">Let go of the button → Output immediately turns OFF.</text>
+  </g>
+
+  <!-- Right: Sequential Logic (Has Memory) -->
+  <g transform="translate(460, 20)">
+    <rect width="400" height="220" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+    <rect x="0" y="0" width="400" height="34" rx="10" fill="rgba(16, 185, 129, 0.16)"/>
+    <text x="200" y="22" fill="#34d399" font-family="'Inter', sans-serif" font-weight="800" font-size="12.5" text-anchor="middle">SEQUENTIAL LOGIC (WITH MEMORY)</text>
+
+    <!-- Inputs -->
+    <text x="20" y="76" fill="#cbd5e1" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700">Inputs</text>
+    <line x1="70" y1="72" x2="122" y2="72" stroke="#38bdf8" stroke-width="2.5"/>
+    <polygon points="118,67 128,72 118,77" fill="#38bdf8"/>
+
+    <!-- Combinational Block -->
+    <rect x="128" y="50" width="135" height="50" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+    <text x="195" y="72" fill="#ffffff" font-family="'Inter', sans-serif" font-size="11" font-weight="700" text-anchor="middle">Logic Gates</text>
+    <text x="195" y="88" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9" text-anchor="middle">(Present + Past)</text>
+
+    <!-- Output -->
+    <line x1="263" y1="75" x2="318" y2="75" stroke="#10b981" stroke-width="2.5"/>
+    <polygon points="314,70 324,75 314,80" fill="#10b981"/>
+    <text x="330" y="79" fill="#34d399" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700">Output</text>
+
+    <!-- Feedback Loop through Memory -->
+    <circle cx="290" cy="75" r="3.5" fill="#f59e0b"/>
+    <line x1="290" y1="75" x2="290" y2="125" stroke="#f59e0b" stroke-width="2"/>
+    <line x1="290" y1="125" x2="255" y2="125" stroke="#f59e0b" stroke-width="2"/>
+    <polygon points="258,120 248,125 258,130" fill="#f59e0b"/>
+
+    <!-- Memory Element -->
+    <rect x="142" y="108" width="106" height="32" rx="6" fill="#064e3b" stroke="#f59e0b" stroke-width="1.8"/>
+    <text x="195" y="128" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10" font-weight="800" text-anchor="middle">MEMORY (Latch/FF)</text>
+
+    <!-- Feedback back to Gates -->
+    <line x1="142" y1="125" x2="98" y2="125" stroke="#f59e0b" stroke-width="2"/>
+    <line x1="98" y1="125" x2="98" y2="88" stroke="#f59e0b" stroke-width="2"/>
+    <line x1="98" y1="88" x2="122" y2="88" stroke="#f59e0b" stroke-width="2"/>
+    <polygon points="118,83 128,88 118,93" fill="#f59e0b"/>
+
+    <rect x="20" y="152" width="360" height="50" rx="6" fill="#0f172a" stroke="#10b981"/>
+    <text x="200" y="173" fill="#a7f3d0" font-family="'Inter', sans-serif" font-size="11" font-weight="700" text-anchor="middle">Output depends on present inputs AND past state.</text>
+    <text x="200" y="190" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">Feedback traps the bit — it remembers even after input stops!</text>
+  </g>
+</svg>

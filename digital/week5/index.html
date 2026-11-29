@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 19: Electronic Devices &amp; Circuits — Digital Week 5: Sequential Logic</title>
+  <meta name="description"
+    content="Unit 19 Learning Aim B Week 5: Sequential Logic — Give the System a Memory. Distinguish combinational and sequential logic, understand feedback and clocking, and build RS, D-type, and JK flip-flop circuits.">
+
+  <!-- Shared CSS Tokens & Component Styling -->
+  <link rel="stylesheet" href="../../shared/css/presentation.css">
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- KaTeX for Accessible LaTeX Mathematical Typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <style>
+    /* Digital Week 5 Custom Styling */
+    .hero-title {
+      font-size: 2.6rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 30%, #38bdf8 75%, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+    }
+
+    .hero-subtitle {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 14px;
+    }
+
+    .badge-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      background: rgba(0, 151, 157, 0.2);
+      border: 1px solid var(--accent-arduino);
+      color: var(--accent-cyan);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-pill.aim-b-pill {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: #f59e0b;
+      color: #fbbf24;
+    }
+
+    .badge-pill.role-pill {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+
+    .badge-pill.poe-pill {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #10b981;
+      color: #34d399;
+    }
+
+    /* Responsive Video Embed Container */
+    .video-responsive-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: #020617;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .video-responsive-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Prediction Checkpoint Box */
+    .prediction-box {
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 12px;
+    }
+
+    .prediction-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pred-btn {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      text-align: left;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .pred-btn:hover {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+    }
+
+    .pred-btn.correct {
+      background: rgba(16, 185, 129, 0.2) !important;
+      border-color: #10b981 !important;
+      color: #34d399 !important;
+      font-weight: 700;
+    }
+
+    .pred-btn.incorrect {
+      background: rgba(239, 68, 68, 0.2) !important;
+      border-color: #ef4444 !important;
+      color: #f87171 !important;
+    }
+
+    /* Interactive Flip-Flop Simulator Controls */
+    .sim-tab-btn {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sim-tab-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+
+    .ff-btn {
+      background: #1e293b;
+      border: 2px solid #475569;
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      min-width: 110px;
+    }
+
+    .ff-btn.on {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: #10b981;
+      color: #34d399;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.28);
+    }
+
+    .ff-btn.clk-btn {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: #f59e0b;
+      color: #fbbf24;
+    }
+
+    .ff-btn.clk-btn:hover {
+      background: rgba(245, 158, 11, 0.35);
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app-container">
+    <div id="deck-viewport">
+
+      <!-- Top Navigation Header -->
+      <header class="deck-header">
+        <div class="header-left">
+          <a href="../../index.html" class="nav-hub-link" title="Return to Course Homepage Hub">
+            🏠 Course Hub
+          </a>
+          <div class="brand-badge">
+            <span class="pill" style="background: rgba(245, 158, 11, 0.25); color: #fbbf24; border: 1px solid #f59e0b;">AIM B • WEEK 5</span>
+            <span>Digital Electronics</span>
+            <span style="color: var(--text-muted);">|</span>
+            <span id="header-slide-topic" style="color: var(--accent-cyan); font-weight: 600;">Sequential Logic: Give the System a Memory</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a href="https://www.futurlec.com/IC74LS00Series.shtml" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" title="Study 74LS-Series Logic IC Datasheets on Futurlec" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+            📑 IC Datasheets
+          </a>
+          <button class="btn btn-secondary" id="open-a11y-drawer" title="Accessibility &amp; Inclusion (Key: A)">
+            ⚙️ Accessibility
+          </button>
+          <button class="btn btn-secondary" id="open-slide-matrix" title="View all slides overview (Key: M)">
+            🗺️ Slide Map
+          </button>
+        </div>
+      </header>
+
+      <!-- Slides Wrapper -->
+      <main id="slides-wrapper">
+
+        <!-- =========================================================================
+             SLIDE 1: WELCOME & BRIEFING
+             ========================================================================= -->
+        <section class="slide active" id="slide-1">
+          <div class="slide-body" style="justify-content: flex-start; align-items: flex-start;">
+            <div class="badge-bar">
+              <span class="badge-pill aim-b-pill">Learning Aim B: Digital Electronics • Week 5</span>
+              <span class="badge-pill role-pill">Role: Junior Automation Systems Engineer</span>
+              <span class="badge-pill poe-pill">PoE Reference: B05 Sequential Logic Investigation</span>
+            </div>
+
+            <h1 class="hero-title">Sequential Logic: “Give the System a Memory”</h1>
+            <p class="hero-subtitle">
+              Discover how feedback and clock pulses let digital circuits remember past events — even after the input sensor turns back off!
+            </p>
+
+            <!-- Learning Outcomes & Workplace Scenario -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; margin-top: 10px;">
+              <div class="card" style="padding: 16px;">
+                <div class="card-title">🎯 Session Learning Outcomes</div>
+                <ul style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.55; padding-left: 18px; margin: 0;">
+                  <li><strong>Combinational vs. Sequential:</strong> Explain the difference between circuits with no memory and circuits that remember state.</li>
+                  <li><strong>Feedback &amp; Clocking:</strong> Explain how cross-coupled feedback traps a bit ($0$ or $1$) and how clock edges control timing.</li>
+                  <li><strong>RS, D &amp; JK Flip-Flops:</strong> Predict next states ($Q_{n+1}$) and test latch/flip-flop behaviour.</li>
+                  <li><strong>Memory Challenge:</strong> Build a circuit that remembers a brief button press until Reset is pressed.</li>
+                </ul>
+              </div>
+
+              <div class="card" style="padding: 16px; border-left: 4px solid #f59e0b;">
+                <div class="card-title" style="color: #fbbf24;">📋 Workplace Scenario Brief</div>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 10px;">
+                  “A machine needs to remember that an event has occurred even after the sensor signal disappears. For example, if a bottle jams for half a second or an emergency button is tapped, the warning LED must <strong>stay ON</strong> until an engineer presses Reset!”
+                </p>
+                <div style="background: #0f172a; border-radius: 6px; padding: 8px 12px; font-size: 0.8rem; color: #38bdf8;">
+                  📅 <strong>Session Date:</strong> 30 Nov 2026 &bull; <strong>Culture:</strong> Predict &rarr; Simulate &rarr; Build &rarr; Test &rarr; Explain
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 2: ENGINEERING TOOLBOX (CUMULATIVE RETRIEVAL)
+             ========================================================================= -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-tag">START OF LESSON &bull; CUMULATIVE RETRIEVAL</div>
+            <h2 class="slide-title">Engineering Toolbox: Prior Recall</h2>
+            <div class="slide-subtitle">Check your recall of Boolean simplification, De Morgan’s, and K-maps from Weeks 1–4 before adding memory.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%;">
+              <div class="card">
+                <div class="card-title">🔄 Retrieval 1: De Morgan’s Theorem (Week 3)</div>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px;">
+                  Using De Morgan’s rule (“break the bar, flip the sign”), what is $\overline{A + B}$ equal to?
+                </p>
+                <div class="prediction-box" style="margin-top: 0;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Spot on! Breaking the bar flips + (OR) into · (AND): !(A + B) = !A · !B.')">
+                      $$\overline{A} \cdot \overline{B}$$
+                    </button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Incorrect. Remember to flip the + sign to · when you break the bar.')">
+                      $$\overline{A} + \overline{B}$$
+                    </button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Incorrect. Both A and B remain inverted.')">
+                      $$A \cdot B$$
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">🗺️ Retrieval 2: K-Map Grouping (Week 4)</div>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px;">
+                  In a 3-variable K-map, how many variables are eliminated when you group a <strong>4-cell quad</strong>?
+                </p>
+                <div class="prediction-box" style="margin-top: 0;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Correct! A group of 4 = 2² cells drops 2 variables, leaving just 1 variable in the term.')">
+                      2 variables drop out
+                    </button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Incorrect. A 2-cell pair drops 1 variable.')">
+                      1 variable drops out
+                    </button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Incorrect. Dropping 3 variables requires an 8-cell octet.')">
+                      3 variables drop out
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 3: VIDEO MASTERCLASS — STORING A BIT WITH THE S-R LATCH
+             ========================================================================= -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-tag">CONCEPT HOOK &bull; VIDEO EXPLANATION</div>
+            <h2 class="slide-title">Video Masterclass: Storing a Bit with the S-R Latch</h2>
+            <div class="slide-subtitle">Watch how connecting two logic gates in a feedback loop creates a 1-bit electronic memory cell.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; width: 100%; align-items: start;">
+              <div>
+                <div class="video-responsive-wrapper">
+                  <iframe src="https://www.youtube-nocookie.com/embed/weju-cwgsmI?rel=0"
+                          title="Intermation Ep 056: The Basics of Storing a Bit with the S-R Latch"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowfullscreen>
+                  </iframe>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                  <span style="font-size: 0.78rem; color: #94a3b8;">Source: Intermation (Ep 056: Storing a Bit with the S-R Latch)</span>
+                  <a href="https://www.youtube.com/watch?v=weju-cwgsmI" target="_blank" rel="noopener noreferrer" style="font-size: 0.78rem; color: #38bdf8; text-decoration: none;">
+                    ↗ Open Video in New Tab
+                  </a>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="card" style="padding: 14px; border-top: 3px solid #38bdf8;">
+                  <div style="font-weight: 800; font-size: 0.92rem; color: #38bdf8; margin-bottom: 4px;">
+                    1. Why Combinational Logic Forgets
+                  </div>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+                    In Weeks 1–4, as soon as you released an input switch, the output immediately changed back. Combinational gates have <strong>zero memory</strong>.
+                  </p>
+                </div>
+
+                <div class="card" style="padding: 14px; border-top: 3px solid #10b981;">
+                  <div style="font-weight: 800; font-size: 0.92rem; color: #34d399; margin-bottom: 4px;">
+                    2. Feedback Traps a 0 or 1
+                  </div>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+                    By feeding the output of one gate back into the input of another, the circuit holds its value (either $0$ or $1$) even after the button is released.
+                  </p>
+                </div>
+
+                <div class="card" style="padding: 14px; border-top: 3px solid #f59e0b;">
+                  <div style="font-weight: 800; font-size: 0.92rem; color: #fbbf24; margin-bottom: 4px;">
+                    3. Two Outputs: $Q$ and $\overline{Q}$
+                  </div>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+                    Every latch and flip-flop has a main output <strong>$Q$</strong> and its opposite <strong>$\overline{Q}$</strong>. If $Q = 1$, then $\overline{Q} = 0$.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 4: WHAT IS SEQUENTIAL LOGIC? (COMBINATIONAL VS SEQUENTIAL)
+             ========================================================================= -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-tag">PART 1 &bull; COMBINATIONAL VS. SEQUENTIAL</div>
+            <h2 class="slide-title">What is Sequential Logic?</h2>
+            <div class="slide-subtitle">Understand the key difference between a circuit that only reacts to “right now” and one that remembers the past.</div>
+          </div>
+          <div class="slide-body">
+            <div style="width: 100%; margin-bottom: 12px;">
+              <img src="images/comb-vs-seq.svg" alt="Combinational Logic vs Sequential Logic Block Diagram" style="width: 100%; max-height: 245px; object-fit: contain; border-radius: 10px; border: 1px solid #334155; background: #0b1120;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%;">
+              <div class="card" style="padding: 12px 16px; border-left: 4px solid #38bdf8;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.9rem; margin-bottom: 4px;">
+                  🚪 Everyday Example: A Doorbell (Combinational)
+                </div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+                  While your finger presses the button, the bell rings. The moment you let go, it stops. It has no idea whether you pressed it 5 seconds ago.
+                </p>
+              </div>
+
+              <div class="card" style="padding: 12px 16px; border-left: 4px solid #10b981;">
+                <div style="font-weight: 800; color: #34d399; font-size: 0.9rem; margin-bottom: 4px;">
+                  🚨 Everyday Example: A Latched Fire Alarm (Sequential)
+                </div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+                  If someone taps the break-glass sensor once and walks away, the alarm <strong>remembers</strong> the event and stays ON until an engineer presses Reset!
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 5: THE SR LATCH — WORKED EXAMPLE 1 & FILL-IN PRACTICE
+             ========================================================================= -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-tag">WORKED EXAMPLE 1 &bull; FEEDBACK &amp; THE SR LATCH</div>
+            <h2 class="slide-title">How Feedback Creates Memory: The SR Latch</h2>
+            <div class="slide-subtitle">An SR (Set–Reset) Latch is the simplest 1-bit memory circuit — built from two cross-coupled NOR gates.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; width: 100%; align-items: start;">
+              <!-- Left: Diagram + State Table -->
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <img src="images/sr-latch-feedback.svg" alt="SR Latch Feedback and Flip-Flop Symbols" style="width: 100%; max-height: 175px; object-fit: contain; border-radius: 8px; border: 1px solid #334155; background: #0b1120;">
+                <div class="card" style="padding: 10px 14px;">
+                  <div style="font-weight: 800; color: #ffffff; font-size: 0.84rem; margin-bottom: 6px;">📋 Active-High SR Latch State Table</div>
+                  <table style="width: 100%; border-collapse: collapse; font-size: 0.78rem; font-family: var(--font-mono); text-align: center;">
+                    <thead>
+                      <tr style="border-bottom: 2px solid #334155; color: #94a3b8;">
+                        <th>S</th><th>R</th><th>Next $Q$</th><th>Mode / Meaning</th>
+                      </tr>
+                    </thead>
+                    <tbody style="color: #cbd5e1;">
+                      <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>0</td><td>0</td><td style="color:#fbbf24;font-weight:700;">$Q_{\text{prev}}$</td><td style="font-family:var(--font-sans);"><strong>Hold (Memory):</strong> Keeps last value!</td></tr>
+                      <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>0</td><td>1</td><td style="color:#f87171;font-weight:700;">0</td><td style="font-family:var(--font-sans);"><strong>Reset:</strong> Clears $Q$ to $0$.</td></tr>
+                      <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>1</td><td>0</td><td style="color:#34d399;font-weight:700;">1</td><td style="font-family:var(--font-sans);"><strong>Set:</strong> Stores $1$ in $Q$.</td></tr>
+                      <tr><td>1</td><td>1</td><td style="color:#ef4444;font-weight:700;">Invalid</td><td style="font-family:var(--font-sans); color:#fca5a5;"><strong>Forbidden:</strong> Forces $Q = \overline{Q} = 0$.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Right: Worked Example 1 Trace + Fill-in-the-Blank Practice -->
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="card" style="padding: 12px 14px; border-left: 4px solid #10b981;">
+                  <div style="font-weight: 800; color: #34d399; font-size: 0.88rem; margin-bottom: 6px;">
+                    🧪 Worked Example 1: Trace a Button Tap on an SR Latch
+                  </div>
+                  <div style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">
+                    Suppose the alarm is initially OFF ($Q = 0$):<br>
+                    1. <strong>Tap Set ($S=1, R=0$):</strong> $Q$ turns <strong>1</strong> (Alarm ON).<br>
+                    2. <strong>Release Set ($S=0, R=0$):</strong> Latch enters <strong>Hold mode</strong> &rarr; $Q$ <strong>stays 1</strong>!<br>
+                    3. <strong>Tap Reset ($S=0, R=1$):</strong> $Q$ turns <strong>0</strong> (Alarm OFF).<br>
+                    4. <strong>Release Reset ($S=0, R=0$):</strong> Hold mode &rarr; $Q$ <strong>stays 0</strong>.
+                  </div>
+                </div>
+
+                <div class="card" style="padding: 10px 14px; border-left: 4px solid #38bdf8;">
+                  <div style="font-weight: 800; color: #38bdf8; font-size: 0.84rem; margin-bottom: 6px;">
+                    ✍️ Your Turn — Predict the SR Latch Output $Q$
+                  </div>
+                  <div class="self-check-card" data-expected="1" data-type="exact" data-hint="S=0, R=0 is Hold mode, so Q keeps its previous value (1)!" style="background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 7px 10px; margin-bottom: 8px;">
+                    <div style="font-size: 0.76rem; color: #cbd5e1; margin-bottom: 4px;">1. If $Q$ is currently $1$, and we set $S=0, R=0$, what is $Q$?</div>
+                    <div style="display: flex; gap: 6px;">
+                      <input type="text" class="self-check-input" placeholder="0 or 1" style="width: 100%; padding: 4px 8px; font-size: 0.8rem;">
+                      <button class="self-check-btn btn btn-primary" style="padding: 4px 10px; font-size: 0.74rem;">Check</button>
+                    </div>
+                    <div class="self-check-feedback" style="font-size: 0.72rem; margin-top: 4px;"></div>
+                  </div>
+                  <div class="self-check-card" data-expected="0" data-type="exact" data-hint="S=0, R=1 is Reset mode, which clears Q to 0." style="background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 7px 10px;">
+                    <div style="font-size: 0.76rem; color: #cbd5e1; margin-bottom: 4px;">2. Next, we press Reset ($S=0, R=1$). What is $Q$ now?</div>
+                    <div style="display: flex; gap: 6px;">
+                      <input type="text" class="self-check-input" placeholder="0 or 1" style="width: 100%; padding: 4px 8px; font-size: 0.8rem;">
+                      <button class="self-check-btn btn btn-primary" style="padding: 4px 10px; font-size: 0.74rem;">Check</button>
+                    </div>
+                    <div class="self-check-feedback" style="font-size: 0.72rem; margin-top: 4px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 6: WHAT IS A CLOCK SIGNAL? (LATCH VS FLIP-FLOP)
+             ========================================================================= -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-tag">PART 2 &bull; SYNCHRONOUS TIMING</div>
+            <h2 class="slide-title">What is a Clock Signal? (Latch vs. Flip-Flop)</h2>
+            <div class="slide-subtitle">Why modern digital systems use a heartbeat clock signal so every memory element updates together.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; align-items: stretch;">
+              <div class="card" style="padding: 14px 16px; border-left: 4px solid #fbbf24;">
+                <div class="card-title" style="color: #fbbf24;">⏱️ The Clock Pulse (`CLK`)</div>
+                <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px;">
+                  A <strong>clock signal</strong> is a steady square wave switching between $0$ (`LOW`) and $1$ (`HIGH`) — like a musical metronome keeping all circuits in step.
+                </p>
+                <div style="background: #0f172a; border-radius: 8px; padding: 12px; font-family: var(--font-mono); font-size: 0.82rem; color: #cbd5e1; line-height: 1.6;">
+                  <span style="color:#34d399; font-weight:800;">&uarr; Rising Edge (0 &rarr; 1):</span> The exact instant the clock jumps UP.<br>
+                  <span style="color:#f87171; font-weight:800;">&darr; Falling Edge (1 &rarr; 0):</span> The exact instant the clock drops DOWN.
+                </div>
+                <p style="font-size: 0.8rem; color: #94a3b8; margin: 10px 0 0 0;">
+                  Look for the small triangle (<strong>&triangleright;</strong>) on a flip-flop symbol: that marks the <strong>Clock input</strong>!
+                </p>
+              </div>
+
+              <div class="card" style="padding: 14px 16px; border-left: 4px solid #38bdf8;">
+                <div class="card-title" style="color: #38bdf8;">🆚 Latch vs. Flip-Flop (Easy Rule)</div>
+                <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.84rem;">
+                  <div style="background: #0f172a; padding: 10px 12px; border-radius: 6px;">
+                    <strong style="color: #38bdf8;">Latch (Level-Sensitive):</strong><br>
+                    Changes its output <em>immediately</em> whenever inputs $S$ or $R$ change (no clock edge required).
+                  </div>
+                  <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid #10b981; padding: 10px 12px; border-radius: 6px;">
+                    <strong style="color: #34d399;">Flip-Flop (Edge-Triggered):</strong><br>
+                    Ignores changes at its inputs until the <strong>exact instant of a Clock Edge (&uarr; or &darr;)</strong>. At that moment, it takes a “snapshot” and locks $Q$!
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 7: THE D-TYPE FLIP-FLOP (74LS74) — WORKED EXAMPLE 2 & PRACTICE
+             ========================================================================= -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-tag">WORKED EXAMPLE 2 &bull; DATA STORAGE</div>
+            <h2 class="slide-title">The D-Type Flip-Flop (`74LS74`)</h2>
+            <div class="slide-subtitle">“D stands for Data (or Delay)” — whatever is on input $D$ gets copied to output $Q$ on the rising clock edge (&uarr;).</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 14px; width: 100%; align-items: start;">
+              <!-- Left: Truth Table + Plain English -->
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="card" style="padding: 12px 14px; border-left: 4px solid #38bdf8;">
+                  <div style="font-weight: 800; color: #38bdf8; font-size: 0.88rem; margin-bottom: 6px;">📋 D Flip-Flop Characteristic Table</div>
+                  <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; font-family: var(--font-mono); text-align: center;">
+                    <thead>
+                      <tr style="border-bottom: 2px solid #334155; color: #94a3b8;">
+                        <th>CLK</th><th>D</th><th>Next $Q_{n+1}$</th><th>What Happens?</th>
+                      </tr>
+                    </thead>
+                    <tbody style="color: #cbd5e1;">
+                      <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td style="color:#fbbf24;">&uarr;</td><td>0</td><td style="color:#f87171;font-weight:800;">0</td><td style="font-family:var(--font-sans);">Captures $0$ on clock &uarr;</td></tr>
+                      <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td style="color:#fbbf24;">&uarr;</td><td>1</td><td style="color:#34d399;font-weight:800;">1</td><td style="font-family:var(--font-sans);">Captures $1$ on clock &uarr;</td></tr>
+                      <tr><td>0 or 1</td><td>X</td><td style="color:#fbbf24;font-weight:800;">$Q_n$</td><td style="font-family:var(--font-sans);">Holds old value!</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="card" style="padding: 12px 14px; border-left: 4px solid #10b981;">
+                  <div style="font-weight: 800; color: #34d399; font-size: 0.84rem; margin-bottom: 4px;">
+                    ✨ Why Engineers Love the D Flip-Flop
+                  </div>
+                  <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+                    1. It has <strong>only one data input ($D$)</strong> — no $S=R=1$ invalid state is possible!<br>
+                    2. It is the building block of computer RAM, registers, and shift registers (Week 7).
+                  </p>
+                </div>
+              </div>
+
+              <!-- Right: Worked Example 2 + Fill-in-the-Blank -->
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="card" style="padding: 12px 14px; border-left: 4px solid #f59e0b;">
+                  <div style="font-weight: 800; color: #fbbf24; font-size: 0.86rem; margin-bottom: 6px;">
+                    🧪 Worked Example 2: Tracing $Q$ Over 3 Clock Pulses
+                  </div>
+                  <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5;">
+                    Start with $Q = 0$:<br>
+                    &bull; <strong>Pulse 1 (&uarr;):</strong> $D = 1$ &rarr; $Q$ becomes <strong>1</strong>.<br>
+                    &bull; <strong>Between pulses:</strong> $D$ changes to $0$, no clock edge &rarr; $Q$ <strong>stays 1</strong>!<br>
+                    &bull; <strong>Pulse 2 (&uarr;):</strong> $D = 0$ &rarr; $Q$ becomes <strong>0</strong>.
+                  </div>
+                </div>
+
+                <div class="card" style="padding: 10px 14px;">
+                  <div style="font-weight: 800; color: #ffffff; font-size: 0.84rem; margin-bottom: 6px;">
+                    ✍️ Your Turn — Predict $Q$ on the D Flip-Flop
+                  </div>
+                  <div class="self-check-card" data-expected="1" data-type="exact" data-hint="No rising clock edge occurred yet, so Q holds its stored value (1)!" style="background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 7px 10px; margin-bottom: 8px;">
+                    <div style="font-size: 0.76rem; color: #cbd5e1; margin-bottom: 4px;">1. $Q$ is currently $1$. We switch $D$ to $0$, but do NOT pulse `CLK`. What is $Q$?</div>
+                    <div style="display: flex; gap: 6px;">
+                      <input type="text" class="self-check-input" placeholder="0 or 1" style="width: 100%; padding: 4px 8px; font-size: 0.8rem;">
+                      <button class="self-check-btn btn btn-primary" style="padding: 4px 10px; font-size: 0.74rem;">Check</button>
+                    </div>
+                    <div class="self-check-feedback" style="font-size: 0.72rem; margin-top: 4px;"></div>
+                  </div>
+                  <div class="self-check-card" data-expected="0" data-type="exact" data-hint="On the rising clock edge (↑), Q copies D (which is 0)." style="background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 7px 10px;">
+                    <div style="font-size: 0.76rem; color: #cbd5e1; margin-bottom: 4px;">2. Now we send one rising clock pulse (`CLK ↑`) while $D = 0$. What is $Q$?</div>
+                    <div style="display: flex; gap: 6px;">
+                      <input type="text" class="self-check-input" placeholder="0 or 1" style="width: 100%; padding: 4px 8px; font-size: 0.8rem;">
+                      <button class="self-check-btn btn btn-primary" style="padding: 4px 10px; font-size: 0.74rem;">Check</button>
+                    </div>
+                    <div class="self-check-feedback" style="font-size: 0.72rem; margin-top: 4px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 8: THE JK FLIP-FLOP (74LS73) — WORKED EXAMPLE 3 & PRACTICE
+             ========================================================================= -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-tag">WORKED EXAMPLE 3 &bull; TOGGLE &amp; UNIVERSAL FLIP-FLOP</div>
+            <h2 class="slide-title">The JK Flip-Flop (`74LS73`): Zero Invalid States!</h2>
+            <div class="slide-subtitle">The JK flip-flop works just like an SR latch, except when $J=1, K=1$ it <strong>toggles</strong> (flips) instead of breaking!</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; align-items: start;">
+              <!-- Left: Truth Table -->
+              <div class="card" style="padding: 12px 14px; border-left: 4px solid #a855f7;">
+                <div style="font-weight: 800; color: #c084fc; font-size: 0.88rem; margin-bottom: 6px;">📋 JK Flip-Flop State Table (On Clock Edge)</div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.78rem; font-family: var(--font-mono); text-align: center;">
+                  <thead>
+                    <tr style="border-bottom: 2px solid #334155; color: #94a3b8;">
+                      <th>J</th><th>K</th><th>Next $Q_{n+1}$</th><th>Mode</th>
+                    </tr>
+                  </thead>
+                  <tbody style="color: #cbd5e1;">
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>0</td><td>0</td><td style="color:#fbbf24;font-weight:700;">$Q_n$</td><td style="font-family:var(--font-sans);"><strong>Hold:</strong> Keep old state</td></tr>
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>0</td><td>1</td><td style="color:#f87171;font-weight:700;">0</td><td style="font-family:var(--font-sans);"><strong>Reset:</strong> Clear $Q$ to $0$</td></tr>
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>1</td><td>0</td><td style="color:#34d399;font-weight:700;">1</td><td style="font-family:var(--font-sans);"><strong>Set:</strong> Set $Q$ to $1$</td></tr>
+                    <tr style="background: rgba(168,85,247,0.14);"><td>1</td><td>1</td><td style="color:#c084fc;font-weight:800;">$\overline{Q_n}$</td><td style="font-family:var(--font-sans); color:#e9d5ff;"><strong>Toggle:</strong> Flip $0\leftrightarrow 1$!</td></tr>
+                  </tbody>
+                </table>
+                <p style="font-size: 0.78rem; color: var(--text-secondary); margin: 8px 0 0 0;">
+                  <strong>Preview of Week 6:</strong> Because $J=K=1$ toggles $Q$ on every clock pulse, chaining JK flip-flops builds a <strong>binary counter</strong>!
+                </p>
+              </div>
+
+              <!-- Right: Worked Example 3 + Fill-in-the-Blank -->
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="card" style="padding: 12px 14px; border-left: 4px solid #10b981;">
+                  <div style="font-weight: 800; color: #34d399; font-size: 0.86rem; margin-bottom: 4px;">
+                    🧪 Worked Example 3: Toggle Sequence ($J=1, K=1$)
+                  </div>
+                  <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5;">
+                    Suppose $J=1, K=1$ and $Q$ starts at <strong>$0$</strong>:<br>
+                    &bull; <strong>Clock 1:</strong> $Q$ flips $0 \to$ <strong>$1$</strong>.<br>
+                    &bull; <strong>Clock 2:</strong> $Q$ flips $1 \to$ <strong>$0$</strong>.<br>
+                    &bull; <strong>Clock 3:</strong> $Q$ flips $0 \to$ <strong>$1$</strong>.
+                  </div>
+                </div>
+
+                <div class="card" style="padding: 10px 14px;">
+                  <div style="font-weight: 800; color: #ffffff; font-size: 0.84rem; margin-bottom: 6px;">
+                    ✍️ Your Turn — Predict the JK Flip-Flop Output $Q_{n+1}$
+                  </div>
+                  <div class="self-check-card" data-expected="0" data-type="exact" data-hint="J=1, K=1 is Toggle mode: since Q starts at 1, it flips to 0!" style="background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 7px 10px; margin-bottom: 8px;">
+                    <div style="font-size: 0.76rem; color: #cbd5e1; margin-bottom: 4px;">1. $Q$ starts at $1$. Set $J=1, K=1$ and apply 1 clock pulse. New $Q =$ ?</div>
+                    <div style="display: flex; gap: 6px;">
+                      <input type="text" class="self-check-input" placeholder="0 or 1" style="width: 100%; padding: 4px 8px; font-size: 0.8rem;">
+                      <button class="self-check-btn btn btn-primary" style="padding: 4px 10px; font-size: 0.74rem;">Check</button>
+                    </div>
+                    <div class="self-check-feedback" style="font-size: 0.72rem; margin-top: 4px;"></div>
+                  </div>
+                  <div class="self-check-card" data-expected="1" data-type="exact" data-hint="J=1, K=0 is Set mode, which always sets Q to 1." style="background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 7px 10px;">
+                    <div style="font-size: 0.76rem; color: #cbd5e1; margin-bottom: 4px;">2. Next, set $J=1, K=0$ and apply 1 clock pulse. New $Q =$ ?</div>
+                    <div style="display: flex; gap: 6px;">
+                      <input type="text" class="self-check-input" placeholder="0 or 1" style="width: 100%; padding: 4px 8px; font-size: 0.8rem;">
+                      <button class="self-check-btn btn btn-primary" style="padding: 4px 10px; font-size: 0.74rem;">Check</button>
+                    </div>
+                    <div class="self-check-feedback" style="font-size: 0.72rem; margin-top: 4px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 9: INTERACTIVE SEQUENTIAL LOGIC LAB (SR, D & JK SIMULATOR)
+             ========================================================================= -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-tag">INTERACTIVE LAB &bull; LIVE STATE SIMULATOR</div>
+            <h2 class="slide-title">Interactive Latch &amp; Flip-Flop Workbench</h2>
+            <div class="slide-subtitle">Switch between SR Latch, D Flip-Flop, and JK Flip-Flop — predict the next state before clicking inputs or Clock!</div>
+          </div>
+          <div class="slide-body">
+            <!-- Mode Tabs -->
+            <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 14px; width: 100%;">
+              <button class="sim-tab-btn active" id="tab-sr" onclick="setSimMode('sr')">1. SR Latch (No Clock)</button>
+              <button class="sim-tab-btn" id="tab-d" onclick="setSimMode('d')">2. D Flip-Flop (Clocked)</button>
+              <button class="sim-tab-btn" id="tab-jk" onclick="setSimMode('jk')">3. JK Flip-Flop (Clocked)</button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; align-items: stretch;">
+              <!-- Left: Controls -->
+              <div class="card" style="padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <div class="card-title" id="sim-mode-title">🔌 SR Latch Controls</div>
+                  <p id="sim-mode-desc" style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 12px;">
+                    Toggle S and R. Notice how S=0, R=0 holds the last output state!
+                  </p>
+                  <div id="sim-controls-area" style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 10px 0;">
+                    <!-- Populated by JS -->
+                  </div>
+                </div>
+                <div style="font-size: 0.78rem; color: #94a3b8; background: #0f172a; padding: 8px 12px; border-radius: 6px;">
+                  💡 <strong>Predict First:</strong> Decide what $Q$ will become <em>before</em> you toggle an input or press <code>CLK ↑</code>!
+                </div>
+              </div>
+
+              <!-- Right: Output & State History -->
+              <div class="card" style="padding: 16px; border-top: 3px solid #10b981;">
+                <div class="card-title" style="color: #34d399;">💡 Stored Output State</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                  <div style="background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; text-align: center;">
+                    <div style="font-size: 0.76rem; color: #94a3b8;">Output $Q$</div>
+                    <div id="sim-q-val" style="font-family: var(--font-mono); font-size: 1.8rem; font-weight: 800; color: #94a3b8;">0</div>
+                  </div>
+                  <div style="background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; text-align: center;">
+                    <div style="font-size: 0.76rem; color: #94a3b8;">Inverse $\overline{Q}$</div>
+                    <div id="sim-nq-val" style="font-family: var(--font-mono); font-size: 1.8rem; font-weight: 800; color: #c084fc;">1</div>
+                  </div>
+                </div>
+                <div id="sim-status-msg" style="font-size: 0.84rem; font-weight: 700; color: #38bdf8; background: rgba(56,189,248,0.1); padding: 8px 12px; border-radius: 6px; text-align: center;">
+                  Initial State: Q = 0
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 10: WORKPLACE MEMORY CHALLENGE
+             ========================================================================= -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-tag">ENGINEERING CHALLENGE &bull; THE MEMORY PROBLEM</div>
+            <h2 class="slide-title">Memory Challenge: Catching a Brief Sensor Pulse</h2>
+            <div class="slide-subtitle">Design a circuit that remembers a 0.5-second jam sensor pulse until an engineer resets it.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; align-items: start;">
+              <div class="card" style="padding: 16px; border-left: 4px solid #f59e0b;">
+                <div class="card-title" style="color: #fbbf24;">📋 Design Brief: Conveyor Jam Latch</div>
+                <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px;">
+                  On a bottling line, a parcel or bottle can briefly block an optical sensor for just <strong>0.5 seconds</strong> and then fall clear.
+                </p>
+                <ul style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.55; padding-left: 18px; margin: 0;">
+                  <li><strong>Sensor ($S$):</strong> Pulses $1$ for 0.5 s when a jam happens, then drops back to $0$.</li>
+                  <li><strong>Reset Button ($R$):</strong> Technician presses $1$ after clearing the jam.</li>
+                  <li><strong>Fault LED ($Q$):</strong> Must turn <strong>ON</strong> when $S$ pulses, <strong>stay ON</strong> after $S$ returns to $0$, and turn <strong>OFF</strong> only when $R$ is pressed!</li>
+                </ul>
+              </div>
+
+              <div class="card" style="padding: 16px; border-left: 4px solid #10b981;">
+                <div class="card-title" style="color: #34d399;">🧠 Two Ways to Solve It</div>
+                <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.82rem; color: var(--text-secondary);">
+                  <div style="background: #0f172a; padding: 10px 12px; border-radius: 6px; border: 1px solid #334155;">
+                    <strong style="color: #38bdf8;">Option A — SR Latch (`74LS02` Quad NOR):</strong><br>
+                    Connect Sensor to <strong>Set ($S$)</strong> and Reset Button to <strong>Reset ($R$)</strong>. Instant latching with zero clock needed!
+                  </div>
+                  <div style="background: #0f172a; padding: 10px 12px; border-radius: 6px; border: 1px solid #334155;">
+                    <strong style="color: #c084fc;">Option B — D Flip-Flop (`74LS74`):</strong><br>
+                    Tie $D = +5\,\text{V}$ (`1`), connect Sensor to <strong>CLK</strong>, and connect Reset Button to active-low <strong>CLEAR ($\overline{\text{CLR}}$)</strong>!
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 11: 74LS SEQUENTIAL IC SELECTION & DATASHEETS
+             ========================================================================= -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-tag">HARDWARE SELECTION &bull; TTL DATASHEETS</div>
+            <h2 class="slide-title">74LS Sequential Logic ICs</h2>
+            <div class="slide-subtitle">Check pinouts before wiring on Tinkercad, Multisim, or physical breadboards.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; margin-bottom: 14px;">
+              <div class="card" style="padding: 14px; border-top: 3px solid #38bdf8;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.95rem; margin-bottom: 6px;">74LS02 — Quad NOR</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+                  Use 2 NOR gates cross-coupled to build an active-high <strong>SR Latch</strong>.<br>
+                  <em>Note:</em> On <code>74LS02</code>, Pin 1 is an <strong>output</strong> (Pins 2 &amp; 3 are inputs)!
+                </p>
+              </div>
+
+              <div class="card" style="padding: 14px; border-top: 3px solid #10b981;">
+                <div style="font-weight: 800; color: #34d399; font-size: 0.95rem; margin-bottom: 6px;">74LS74 — Dual D Flip-Flop</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+                  Rising-edge triggered (`CLK ↑`). Pin 14 = $+5\,\text{V}$, Pin 7 = $0\,\text{V}$.<br>
+                  <em>Important:</em> Active-low <strong>$\overline{\text{PRE}}$</strong> &amp; <strong>$\overline{\text{CLR}}$</strong> must be tied to $+5\,\text{V}$ when not in use!
+                </p>
+              </div>
+
+              <div class="card" style="padding: 14px; border-top: 3px solid #a855f7;">
+                <div style="font-weight: 800; color: #c084fc; font-size: 0.95rem; margin-bottom: 6px;">74LS73 — Dual JK Flip-Flop</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+                  14-pin IC! Falling-edge triggered (`CLK ↓`) with active-low $\overline{\text{CLR}}$.<br>
+                  <em>Caution:</em> Power is on <strong>Pin 4 ($+5\,\text{V}$)</strong> and <strong>Pin 11 ($0\,\text{V}$ GND)</strong> — NOT Pins 14 &amp; 7!
+                </p>
+              </div>
+            </div>
+
+            <div style="text-align: center; width: 100%;">
+              <a href="https://www.futurlec.com/IC74LS00Series.shtml" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="font-size: 0.86rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                🌐 Open Futurlec 74LS Series Datasheets Catalog &rarr;
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 12: TINKERCAD / MULTISIM SIMULATION
+             ========================================================================= -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-tag">VIRTUAL PROTOTYPING &bull; PREDICT &rarr; SIMULATE</div>
+            <h2 class="slide-title">Tinkercad / Multisim Simulation: Memory Lab</h2>
+            <div class="slide-subtitle">Simulate the SR Latch and D Flip-Flop before touching physical hardware.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%;">
+              <div class="card" style="padding: 14px;">
+                <div class="card-title">💻 Simulator Procedure</div>
+                <ol style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; padding-left: 20px; margin: 0;">
+                  <li><strong>Part 1 (SR Latch):</strong> Wire two NOR gates (<code>74LS02</code>) in a cross-coupled loop with two switches ($S, R$) and LEDs on $Q$ and $\overline{Q}$.</li>
+                  <li><strong>Test Memory:</strong> Tap $S=1$, return $S=0$, and confirm the LED stays ON until $R=1$ is pressed.</li>
+                  <li><strong>Part 2 (D Flip-Flop):</strong> Place a <code>74LS74</code>, tie $\overline{\text{PRE}}$ and $\overline{\text{CLR}}$ to $+5\,\text{V}$, and connect switches to $D$ and `CLK`.</li>
+                  <li><strong>Predict &amp; Test:</strong> Change $D$ without pulsing `CLK` (verify $Q$ holds), then pulse `CLK` and record $Q$.</li>
+                </ol>
+              </div>
+
+              <div class="card" style="padding: 14px; border-top: 3px solid #38bdf8;">
+                <div class="card-title">📝 State Verification Record (PoE B05)</div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.78rem; font-family: var(--font-mono); margin-top: 6px; text-align: center;">
+                  <thead>
+                    <tr style="border-bottom: 2px solid #334155; color: #94a3b8;">
+                      <th>Step</th><th>Action</th><th>Predicted $Q$</th><th>Observed $Q$</th>
+                    </tr>
+                  </thead>
+                  <tbody style="color: #cbd5e1;">
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>1</td><td style="font-family:var(--font-sans);">Tap Set ($S=1, R=0$)</td><td style="color:#34d399;">1</td><td>Match?</td></tr>
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>2</td><td style="font-family:var(--font-sans);">Release Set ($S=0, R=0$)</td><td style="color:#fbbf24;">1 (Hold)</td><td>Match?</td></tr>
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>3</td><td style="font-family:var(--font-sans);">Tap Reset ($S=0, R=1$)</td><td style="color:#f87171;">0</td><td>Match?</td></tr>
+                    <tr><td>4</td><td style="font-family:var(--font-sans);">Release Reset ($S=0, R=0$)</td><td style="color:#fbbf24;">0 (Hold)</td><td>Match?</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 13: PHYSICAL BREADBOARD BUILD
+             ========================================================================= -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-tag">PRACTICAL HARDWARE BUILD &bull; BENCH ASSEMBLY</div>
+            <h2 class="slide-title">Physical Breadboard Build</h2>
+            <div class="slide-subtitle">Assemble your latch and flip-flop memory circuits on the breadboard and verify state retention.</div>
+          </div>
+          <div class="slide-body" style="align-items: center; text-align: center; max-width: 900px; margin: 0 auto;">
+            <div class="card" style="padding: 24px; width: 100%; border: 1px solid rgba(56, 189, 248, 0.4); background: rgba(15, 23, 42, 0.85); box-shadow: 0 12px 32px rgba(0,0,0,0.4);">
+              <div style="font-size: 2.2rem; margin-bottom: 10px;">🔌</div>
+              <h3 style="font-size: 1.4rem; color: #ffffff; margin-bottom: 12px; font-weight: 800;">
+                Assemble your circuit components on the breadboard.
+              </h3>
+              <p style="font-size: 1rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px;">
+                Build and test the <strong>SR Latch</strong> (`74LS02`) and <strong>D-Type Flip-Flop</strong> (`74LS74`) to complete the Conveyor Jam Memory Challenge.
+              </p>
+
+              <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; font-size: 0.86rem; color: #94a3b8;">
+                <span style="background: #0f172a; border: 1px solid #334155; padding: 6px 14px; border-radius: 6px;"><code>74LS02</code> (Quad NOR)</span>
+                <span style="background: #0f172a; border: 1px solid #334155; padding: 6px 14px; border-radius: 6px;"><code>74LS74</code> (Dual D-FF)</span>
+                <span style="background: #0f172a; border: 1px solid #334155; padding: 6px 14px; border-radius: 6px;"><code>74LS73</code> (Dual JK-FF)</span>
+                <span style="background: #0f172a; border: 1px solid #334155; padding: 6px 14px; border-radius: 6px;">$330\,\Omega$ + LEDs</span>
+                <span style="background: #0f172a; border: 1px solid #334155; padding: 6px 14px; border-radius: 6px;">Supply: $+5.0\,\text{V}$ DC</span>
+              </div>
+
+              <div style="background: rgba(56, 189, 248, 0.1); border: 1px dashed #38bdf8; border-radius: 8px; padding: 12px 18px; font-size: 0.84rem; color: #cbd5e1; text-align: left;">
+                <strong style="color: #38bdf8;">⚡ Practical Step:</strong> Always check your IC datasheet pinouts first (especially <code>74LS73</code> power pins 4 &amp; 11, and <code>74LS74</code> active-low $\overline{\text{PRE}}$ / $\overline{\text{CLR}}$ pins). Predict $Q_{n+1}$ before every test!
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 14: CIRCUIT FAULT-FINDING & DIAGNOSTICS
+             ========================================================================= -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-tag">BENCH DIAGNOSTICS &bull; TROUBLESHOOTING</div>
+            <h2 class="slide-title">Circuit Fault-Finding &amp; Diagnostics</h2>
+            <div class="slide-subtitle">Spend time testing and troubleshooting your sequential circuit using these practical bench tips.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%;">
+              <div class="card" style="padding: 14px; border-top: 3px solid #ef4444;">
+                <div style="font-weight: 700; color: #f87171; font-size: 0.9rem; margin-bottom: 6px;">⚡ 1. Check Active-Low $\overline{\text{PRE}}$ &amp; $\overline{\text{CLR}}$</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                  On `74LS74` and `74LS73`, if $\overline{\text{PRE}}$ or $\overline{\text{CLR}}$ are tied to `0V` (or shorted), the chip is stuck and ignores the clock! Tie unused control pins to $+5\,\text{V}$.
+                </p>
+              </div>
+
+              <div class="card" style="padding: 14px; border-top: 3px solid #f59e0b;">
+                <div style="font-weight: 700; color: #fbbf24; font-size: 0.9rem; margin-bottom: 6px;">⚠️ 2. Watch for Switch Bounce</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                  Mechanical push-buttons bounce several times in milliseconds, causing a JK toggle flip-flop to trigger multiple times on one press! Use a clean debounced clock or function generator.
+                </p>
+              </div>
+
+              <div class="card" style="padding: 14px; border-top: 3px solid #38bdf8;">
+                <div style="font-weight: 700; color: #38bdf8; font-size: 0.9rem; margin-bottom: 6px;">🔌 3. Verify 74LS73 Power Pins</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                  Even though `74LS73` is a 14-pin IC, it uses non-standard power pins: $V_{CC}$ is on <strong>Pin 4</strong> and GND is on <strong>Pin 11</strong> (not 14 &amp; 7)!
+                </p>
+              </div>
+
+              <div class="card" style="padding: 14px; border-top: 3px solid #10b981;">
+                <div style="font-weight: 700; color: #34d399; font-size: 0.9rem; margin-bottom: 6px;">🔍 4. 74LS02 Pinout Direction</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                  On `74LS02` (NOR), Pin 1 is the <strong>output</strong> and Pins 2 &amp; 3 are inputs (reversed compared to `74LS00`/`08`/`32`).
+                </p>
+              </div>
+
+              <div class="card" style="padding: 14px; border-top: 3px solid #a855f7;">
+                <div style="font-weight: 700; color: #c084fc; font-size: 0.9rem; margin-bottom: 6px;">🚫 5. Never Leave Inputs Floating</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                  A floating TTL clock or $S/R$ input drifts HIGH (~1.8V) and latches random electrical noise. Always tie inputs cleanly to $+5\,\text{V}$ or $0\,\text{V}$.
+                </p>
+              </div>
+
+              <div class="card" style="padding: 14px; border-top: 3px solid #06b6d4;">
+                <div style="font-weight: 700; color: #22d3ee; font-size: 0.9rem; margin-bottom: 6px;">💡 6. Check Both $Q$ and $\overline{Q}$</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                  Attach LEDs (with $330\,\Omega$ resistors) to both $Q$ and $\overline{Q}$ — they must always show opposite states (unless $S=R=1$).
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 15: ENGINEER EXIT TICKET & PoE B05 WRAP-UP
+             ========================================================================= -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <div class="slide-tag">END OF LESSON &bull; FORMATIVE ASSESSMENT</div>
+            <h2 class="slide-title">Engineer Exit Ticket: Week 5</h2>
+            <div class="slide-subtitle">Check your understanding of sequential memory, clocking, and flip-flops before finishing up.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%;">
+              <div class="card">
+                <div class="card-title">1. Today’s Learning: Feedback &amp; Memory</div>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 10px;">
+                  What circuit feature turns basic logic gates into a memory cell that can retain a 1-bit state?
+                </p>
+                <div class="prediction-box" style="margin-top: 0;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Spot on! Cross-coupled feedback loops feed the output back to the input so the state is latched.')">
+                      Cross-coupled feedback from output back to input
+                    </button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Incorrect. Adding more AND/OR gates without feedback still produces combinational logic.')">
+                      Adding extra AND gates in series
+                    </button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Incorrect. A resistor limits current; it does not store binary state.')">
+                      Adding a 330 Ω resistor to the output
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">2. Flip-Flop Behaviour</div>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 10px;">
+                  Which flip-flop mode flips the output $Q$ to its opposite state ($\overline{Q}$) on every clock pulse?
+                </p>
+                <div class="prediction-box" style="margin-top: 0;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Correct! Setting J=1 and K=1 puts a JK flip-flop into Toggle mode.')">
+                      JK Flip-Flop with J = 1, K = 1 (Toggle mode)
+                    </button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Incorrect. S=1, R=1 is the forbidden/invalid state on an SR latch.')">
+                      SR Latch with S = 1, R = 1
+                    </button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Incorrect. D=0 always resets Q to 0 on the clock edge.')">
+                      D Flip-Flop with D = 0
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 14px; width: 100%; border: 1px solid rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08); padding: 12px 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <div>
+                  <div style="font-weight: 800; color: #34d399; font-size: 0.95rem;">📁 Portfolio of Evidence B05: Sequential Logic Investigation</div>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); margin: 2px 0 0 0;">
+                    Record your circuit diagrams, predicted vs. observed state tables (RS, D, JK), simulation screenshots, breadboard photos, and explanation of how digital systems retain memory.
+                  </p>
+                </div>
+                <span class="badge-pill poe-pill">PoE B05 Complete</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 16: PRACTICE QUESTIONS — SEQUENTIAL LOGIC, LATCHES & FLIP-FLOPS
+             ========================================================================= -->
+        <section class="slide" id="slide-16">
+          <div class="slide-header">
+            <div class="slide-tag">INDEPENDENT PRACTICE &bull; SEQUENTIAL LOGIC</div>
+            <h2 class="slide-title">Practice Questions: Latches &amp; Flip-Flops</h2>
+            <div class="slide-subtitle">Test your understanding of combinational vs. sequential logic, SR, D, and JK flip-flops.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%;">
+              <div class="card" style="padding: 12px;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.85rem; margin-bottom: 4px;">Q1. Combinational vs. Sequential</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 8px 0;">Which statement describes a sequential logic circuit?</p>
+                <div class="prediction-box" style="margin-top: 0; padding: 8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Correct! Sequential circuits use memory so output depends on both present inputs and past state.')">Output depends on present inputs AND past state</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'That describes combinational logic (no memory).')">Output depends only on present inputs</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Sequential circuits specifically use feedback loops to remember.')">It never uses feedback loops</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 12px;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.85rem; margin-bottom: 4px;">Q2. SR Latch Hold State</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 8px 0;">On an active-high SR latch, which input combination puts it into Hold (Memory) mode?</p>
+                <div class="prediction-box" style="margin-top: 0; padding: 8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Correct! S=0, R=0 holds the previously stored state.')">$S = 0, R = 0$</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'S=1, R=0 sets Q to 1.')">$S = 1, R = 0$</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'S=1, R=1 is the forbidden/invalid state.')">$S = 1, R = 1$</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 12px;">
+                <div style="font-weight: 800; color: #34d399; font-size: 0.85rem; margin-bottom: 4px;">Q3. D Flip-Flop Snapshot</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 8px 0;">A D flip-flop has $Q=0$ and $D=1$. What happens when one rising clock edge (`↑`) arrives?</p>
+                <div class="prediction-box" style="margin-top: 0; padding: 8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Spot on! Q copies D on the rising clock edge, so Q becomes 1.')">$Q$ becomes $1$</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Q updates to match D on the rising edge.')">$Q$ stays $0$</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Q and !Q are always opposites.')">Both $Q$ and $\overline{Q}$ become $1$</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 12px;">
+                <div style="font-weight: 800; color: #c084fc; font-size: 0.85rem; margin-bottom: 4px;">Q4. JK Toggle Output</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 8px 0;">A JK flip-flop has $J=1, K=1$ and starts at $Q=0$. What is $Q$ after <strong>2 clock pulses</strong>?</p>
+                <div class="prediction-box" style="margin-top: 0; padding: 8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Pulse 1 flips 0→1; Pulse 2 flips 1→0!')">$Q = 0$</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, '1 is the state after 1 pulse; 2 pulses bring it back to 0.')">$Q = 1$</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'JK flip-flops have no invalid state.')">Invalid</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 12px;">
+                <div style="font-weight: 800; color: #fbbf24; font-size: 0.85rem; margin-bottom: 4px;">Q5. Latch vs. Flip-Flop</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 8px 0;">What does the small triangle (`▷`) on a flip-flop input pin mean?</p>
+                <div class="prediction-box" style="margin-top: 0; padding: 8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Correct! The triangle indicates an edge-triggered Clock input.')">Edge-triggered Clock input</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Inversion is shown by a small circle (bubble), not a triangle.')">Inverted Reset pin</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Ground uses the GND symbol.')">+5V power pin</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 12px;">
+                <div style="font-weight: 800; color: #f87171; font-size: 0.85rem; margin-bottom: 4px;">Q6. Active-Low Control Pins</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 8px 0;">On a `74LS74`, where should unused $\overline{\text{PRE}}$ and $\overline{\text{CLR}}$ pins be connected?</p>
+                <div class="prediction-box" style="margin-top: 0; padding: 8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'They are active-low, so tying them to +5V (HIGH) disables them safely.')">Tied to $+5\,\text{V}$ (HIGH)</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Tying active-low PRE/CLR to 0V forces the flip-flop stuck!') ">Tied to $0\,\text{V}$ (GND)</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Floating TTL inputs can pick up noise.')">Left disconnected</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Bottom Deck Footer -->
+      <footer class="deck-footer">
+        <div class="nav-controls">
+          <button class="nav-btn" id="prev-slide" title="Previous Slide (Left Arrow)">◀</button>
+          <button class="nav-btn" id="next-slide" title="Next Slide (Right Arrow)">▶</button>
+          <span class="slide-counter" id="slide-counter">1 / 16</span>
+        </div>
+
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progress-bar-fill"></div>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <span style="font-size: 0.8rem; color: var(--text-muted);">Digital Electronics • Level 3 Engineering</span>
+        </div>
+      </footer>
+
+    </div>
+
+    <!-- Slide Matrix / Map Modal -->
+    <div id="slide-matrix-modal" class="modal-overlay">
+      <div class="slide-matrix-card">
+        <div class="slide-matrix-header">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 1.25rem;">🗺️</span>
+            <div>
+              <h3 style="font-size: 1.1rem; color: #ffffff; margin: 0;">Session Slide Matrix</h3>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">Click any slide card to jump directly (or press 'M')</p>
+            </div>
+          </div>
+          <button id="close-slide-matrix" class="drawer-close-btn" style="padding: 6px 12px;">✕ Close</button>
+        </div>
+        <div id="slide-matrix-grid" class="slide-matrix-grid"></div>
+      </div>
+    </div>
+
+    <!-- Accessibility Drawer Backdrop -->
+    <div id="a11y-backdrop"></div>
+
+    <!-- Full Parity Accessibility & Neurodiversity Side-Drawer -->
+    <aside id="a11y-drawer">
+      <div class="a11y-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 1.2rem;">⚙️</span>
+          <h3 style="font-size: 1.05rem; color: #ffffff; margin: 0;">Accessibility &amp; Inclusion</h3>
+        </div>
+        <button id="close-a11y-drawer" class="drawer-close-btn" style="padding: 4px 10px;">✕</button>
+      </div>
+
+      <div class="a11y-body">
+        <div class="a11y-group">
+          <div class="a11y-label"><span>🔊 Web Speech Slide Narration</span></div>
+          <div style="display: flex; gap: 8px;">
+            <button id="a11y-speak-active-slide" class="btn btn-secondary" style="flex: 1; padding: 8px 12px; font-size: 0.86rem;">🔊 Read Slide Aloud</button>
+            <button id="a11y-stop-speech" class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.86rem;">⏹️ Stop</button>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+            <span style="font-size: 0.78rem; color: var(--text-muted);">Narration Speed:</span>
+            <span id="a11y-speech-rate-val" style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--accent-cyan);">1.0x</span>
+          </div>
+          <input type="range" id="a11y-speech-rate" min="0.75" max="1.5" step="0.05" value="1.0" class="a11y-slider" />
+        </div>
+
+        <div class="a11y-switch-row">
+          <div>
+            <div style="font-weight: 700; font-size: 0.88rem; color: #ffffff;">⚡ Bionic Fast-Scan</div>
+            <div style="font-size: 0.76rem; color: var(--text-muted);">Bold first letters for faster reading</div>
+          </div>
+          <input type="checkbox" id="a11y-bionic-toggle" style="width: 20px; height: 20px; accent-color: var(--accent-cyan); cursor: pointer;" />
+        </div>
+
+        <div class="a11y-group">
+          <div class="a11y-label"><span>📖 Font Family</span></div>
+          <select id="a11y-font-select" class="a11y-select">
+            <option value="default">Inter (Default Crisp)</option>
+            <option value="opendyslexic">OpenDyslexic (Dyslexia Friendly)</option>
+            <option value="system">System UI (Clean Sans-Serif)</option>
+          </select>
+        </div>
+
+        <div class="a11y-group">
+          <div class="a11y-label">
+            <span>🔠 Font Size</span>
+            <span id="a11y-font-size-val" style="font-family: var(--font-mono); color: var(--accent-cyan);">100%</span>
+          </div>
+          <input type="range" id="a11y-font-size" min="90" max="130" step="5" value="100" class="a11y-slider" />
+        </div>
+
+        <div class="a11y-group">
+          <div class="a11y-label">
+            <span>↕️ Line Spacing</span>
+            <span id="a11y-line-height-val" style="font-family: var(--font-mono); color: var(--accent-cyan);">1.6</span>
+          </div>
+          <input type="range" id="a11y-line-height" min="1.4" max="2.0" step="0.1" value="1.6" class="a11y-slider" />
+        </div>
+
+        <div class="a11y-group">
+          <div class="a11y-label">
+            <span>↔️ Letter Spacing</span>
+            <span id="a11y-letter-spacing-val" style="font-family: var(--font-mono); color: var(--accent-cyan);">0px</span>
+          </div>
+          <input type="range" id="a11y-letter-spacing" min="0" max="3" step="0.5" value="0" class="a11y-slider" />
+        </div>
+
+        <div class="a11y-group">
+          <div class="a11y-label"><span>🎨 Contrast &amp; Colorblind Themes</span></div>
+          <select id="a11y-theme-select" class="a11y-select">
+            <option value="default">Dark Engineering (Default)</option>
+            <option value="high-contrast-gold">High Contrast Black &amp; Gold</option>
+            <option value="clean-light">Clean Light Mode</option>
+            <option value="colorblind-safe">Colorblind-Safe Circuit Palette</option>
+          </select>
+        </div>
+
+        <button id="a11y-reset-prefs" class="btn btn-secondary" style="padding: 8px; font-size: 0.82rem; margin-top: 10px;">
+          🔄 Reset to Default Theme
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Shared Scripts -->
+  <script src="../../shared/js/accessibility-engine.js"></script>
+  <script src="../../shared/js/presentation-engine.js"></script>
+  <script src="../../shared/js/self-check.js"></script>
+  <script src="../../shared/js/timer.js"></script>
+
+  <!-- Digital Week 5 Interactive Sequential Logic Engine -->
+  <script>
+    let simMode = 'sr';
+    let qState = 0;
+    let srS = 0, srR = 0;
+    let dIn = 0;
+    let jkJ = 0, jkK = 0;
+
+    function setSimMode(mode) {
+      simMode = mode;
+      ['sr', 'd', 'jk'].forEach(m => {
+        const btn = document.getElementById(`tab-${m}`);
+        if (btn) btn.classList.toggle('active', m === mode);
+      });
+      renderSimControls();
+      updateSimOutputs('Mode switched — Q = ' + qState);
+    }
+
+    function renderSimControls() {
+      const titleEl = document.getElementById('sim-mode-title');
+      const descEl = document.getElementById('sim-mode-desc');
+      const area = document.getElementById('sim-controls-area');
+      if (!area) return;
+
+      if (simMode === 'sr') {
+        titleEl.textContent = '🔌 SR Latch Controls (Unclocked)';
+        descEl.textContent = 'Toggle S (Set) and R (Reset). S=0, R=0 holds the last output state!';
+        area.innerHTML = `
+          <button class="ff-btn ${srS ? 'on' : ''}" onclick="toggleSR('S')">S (Set): ${srS}</button>
+          <button class="ff-btn ${srR ? 'on' : ''}" onclick="toggleSR('R')">R (Reset): ${srR}</button>
+        `;
+      } else if (simMode === 'd') {
+        titleEl.textContent = '⏱️ D Flip-Flop Controls (Edge-Triggered)';
+        descEl.textContent = 'Set D (0 or 1), then click Pulse CLK ↑ to capture D into Q.';
+        area.innerHTML = `
+          <button class="ff-btn ${dIn ? 'on' : ''}" onclick="toggleD()">D (Data): ${dIn}</button>
+          <button class="ff-btn clk-btn" onclick="pulseClockD()">⚡ Pulse CLK &uarr;</button>
+        `;
+      } else {
+        titleEl.textContent = '🔁 JK Flip-Flop Controls (Edge-Triggered)';
+        descEl.textContent = 'Set J and K, then click Pulse CLK ↑. Try J=1, K=1 to watch Q toggle!';
+        area.innerHTML = `
+          <button class="ff-btn ${jkJ ? 'on' : ''}" onclick="toggleJK('J')">J: ${jkJ}</button>
+          <button class="ff-btn ${jkK ? 'on' : ''}" onclick="toggleJK('K')">K: ${jkK}</button>
+          <button class="ff-btn clk-btn" onclick="pulseClockJK()">⚡ Pulse CLK &uarr;</button>
+        `;
+      }
+    }
+
+    function toggleSR(pin) {
+      if (pin === 'S') srS = srS ? 0 : 1;
+      if (pin === 'R') srR = srR ? 0 : 1;
+      renderSimControls();
+
+      let msg = '';
+      if (srS === 0 && srR === 0) {
+        msg = `Hold Mode (S=0, R=0): Q stays ${qState}`;
+      } else if (srS === 1 && srR === 0) {
+        qState = 1;
+        msg = 'Set Mode (S=1, R=0): Q set to 1';
+      } else if (srS === 0 && srR === 1) {
+        qState = 0;
+        msg = 'Reset Mode (S=0, R=1): Q cleared to 0';
+      } else {
+        msg = '⚠️ Invalid State (S=1, R=1)! Avoid this on an SR Latch!';
+      }
+      updateSimOutputs(msg, srS === 1 && srR === 1);
+    }
+
+    function toggleD() {
+      dIn = dIn ? 0 : 1;
+      renderSimControls();
+      updateSimOutputs(`D changed to ${dIn} — waiting for Clock ↑ (Q holds ${qState})`);
+    }
+
+    function pulseClockD() {
+      qState = dIn;
+      updateSimOutputs(`CLK ↑ triggered! Q captured D = ${qState}`);
+    }
+
+    function toggleJK(pin) {
+      if (pin === 'J') jkJ = jkJ ? 0 : 1;
+      if (pin === 'K') jkK = jkK ? 0 : 1;
+      renderSimControls();
+      updateSimOutputs(`J=${jkJ}, K=${jkK} ready — click Pulse CLK ↑ (Q holds ${qState})`);
+    }
+
+    function pulseClockJK() {
+      let msg = '';
+      if (jkJ === 0 && jkK === 0) {
+        msg = `CLK ↑ (J=0, K=0 Hold): Q stays ${qState}`;
+      } else if (jkJ === 0 && jkK === 1) {
+        qState = 0;
+        msg = 'CLK ↑ (J=0, K=1 Reset): Q = 0';
+      } else if (jkJ === 1 && jkK === 0) {
+        qState = 1;
+        msg = 'CLK ↑ (J=1, K=0 Set): Q = 1';
+      } else {
+        qState = qState ? 0 : 1;
+        msg = `CLK ↑ (J=1, K=1 Toggle!): Q flipped to ${qState}`;
+      }
+      updateSimOutputs(msg);
+    }
+
+    function updateSimOutputs(msg, isInvalid = false) {
+      const qEl = document.getElementById('sim-q-val');
+      const nqEl = document.getElementById('sim-nq-val');
+      const msgEl = document.getElementById('sim-status-msg');
+      if (qEl && nqEl) {
+        if (isInvalid) {
+          qEl.textContent = '0*';
+          nqEl.textContent = '0*';
+          qEl.style.color = '#ef4444';
+          nqEl.style.color = '#ef4444';
+        } else {
+          qEl.textContent = qState;
+          nqEl.textContent = qState ? 0 : 1;
+          qEl.style.color = qState ? '#34d399' : '#94a3b8';
+          nqEl.style.color = qState ? '#94a3b8' : '#c084fc';
+        }
+      }
+      if (msgEl) {
+        msgEl.textContent = msg;
+        msgEl.style.color = isInvalid ? '#fca5a5' : '#38bdf8';
+        msgEl.style.background = isInvalid ? 'rgba(239,68,68,0.2)' : 'rgba(56,189,248,0.1)';
+      }
+    }
+
+    function checkPrediction(btn, isCorrect, explanation) {
+      const container = btn.closest('.prediction-box') || btn.parentElement;
+      const allBtns = container.querySelectorAll('.pred-btn');
+      allBtns.forEach(b => b.classList.remove('correct', 'incorrect'));
+      btn.classList.add(isCorrect ? 'correct' : 'incorrect');
+
+      let fb = container.querySelector('.prediction-feedback');
+      if (!fb) {
+        fb = document.createElement('div');
+        fb.className = 'prediction-feedback';
+        fb.style.marginTop = '10px';
+        fb.style.padding = '10px 14px';
+        fb.style.borderRadius = '8px';
+        fb.style.fontSize = '0.84rem';
+        fb.style.lineHeight = '1.45';
+        container.appendChild(fb);
+      }
+
+      fb.style.display = 'block';
+      if (isCorrect) {
+        fb.style.background = 'rgba(16, 185, 129, 0.2)';
+        fb.style.border = '1px solid #10b981';
+        fb.style.color = '#34d399';
+        fb.innerHTML = `<strong>Spot on!</strong> ${explanation}`;
+      } else {
+        fb.style.background = 'rgba(239, 68, 68, 0.15)';
+        fb.style.border = '1px solid #ef4444';
+        fb.style.color = '#fca5a5';
+        fb.innerHTML = `<strong>Not quite.</strong> ${explanation}`;
+      }
+
+      if (window.renderMathInElement) {
+        renderMathInElement(fb, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ]
+        });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setSimMode('sr');
+    });
+  </script>
+</body>
+
+</html>
