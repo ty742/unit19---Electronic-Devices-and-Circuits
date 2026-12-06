@@ -548,11 +548,12 @@
           </div>
           <div class="slide-body">
             <div style="display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 14px; width: 100%; align-items: start;">
-              <!-- Left: Truth Table + Plain English -->
-              <div style="display: flex; flex-direction: column; gap: 10px;">
-                <div class="card" style="padding: 12px 14px; border-left: 4px solid #38bdf8;">
-                  <div style="font-weight: 800; color: #38bdf8; font-size: 0.88rem; margin-bottom: 6px;">📋 D Flip-Flop Characteristic Table</div>
-                  <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; font-family: var(--font-mono); text-align: center;">
+              <!-- Left: Symbol + Truth Table + Plain English -->
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <img src="images/d-flipflop.svg" alt="74LS74 D-Type Flip-Flop Symbol" style="width: 100%; max-height: 135px; object-fit: contain; border-radius: 8px; border: 1px solid #334155; background: #0b1120;">
+                <div class="card" style="padding: 10px 14px; border-left: 4px solid #38bdf8;">
+                  <div style="font-weight: 800; color: #38bdf8; font-size: 0.86rem; margin-bottom: 4px;">📋 D Flip-Flop Characteristic Table</div>
+                  <table style="width: 100%; border-collapse: collapse; font-size: 0.78rem; font-family: var(--font-mono); text-align: center;">
                     <thead>
                       <tr style="border-bottom: 2px solid #334155; color: #94a3b8;">
                         <th>CLK</th><th>D</th><th>Next $Q_{n+1}$</th><th>What Happens?</th>
@@ -566,13 +567,12 @@
                   </table>
                 </div>
 
-                <div class="card" style="padding: 12px 14px; border-left: 4px solid #10b981;">
-                  <div style="font-weight: 800; color: #34d399; font-size: 0.84rem; margin-bottom: 4px;">
+                <div class="card" style="padding: 10px 14px; border-left: 4px solid #10b981;">
+                  <div style="font-weight: 800; color: #34d399; font-size: 0.82rem; margin-bottom: 2px;">
                     ✨ Why Engineers Love the D Flip-Flop
                   </div>
-                  <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
-                    1. It has <strong>only one data input ($D$)</strong> — no $S=R=1$ invalid state is possible!<br>
-                    2. It is the building block of computer RAM, registers, and shift registers (Week 7).
+                  <p style="font-size: 0.76rem; color: var(--text-secondary); line-height: 1.4; margin: 0;">
+                    Only one data input ($D$) — no $S=R=1$ invalid state is possible! Building block of RAM &amp; registers.
                   </p>
                 </div>
               </div>
@@ -628,25 +628,28 @@
           </div>
           <div class="slide-body">
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; align-items: start;">
-              <!-- Left: Truth Table -->
-              <div class="card" style="padding: 12px 14px; border-left: 4px solid #a855f7;">
-                <div style="font-weight: 800; color: #c084fc; font-size: 0.88rem; margin-bottom: 6px;">📋 JK Flip-Flop State Table (On Clock Edge)</div>
-                <table style="width: 100%; border-collapse: collapse; font-size: 0.78rem; font-family: var(--font-mono); text-align: center;">
-                  <thead>
-                    <tr style="border-bottom: 2px solid #334155; color: #94a3b8;">
-                      <th>J</th><th>K</th><th>Next $Q_{n+1}$</th><th>Mode</th>
-                    </tr>
-                  </thead>
-                  <tbody style="color: #cbd5e1;">
-                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>0</td><td>0</td><td style="color:#fbbf24;font-weight:700;">$Q_n$</td><td style="font-family:var(--font-sans);"><strong>Hold:</strong> Keep old state</td></tr>
-                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>0</td><td>1</td><td style="color:#f87171;font-weight:700;">0</td><td style="font-family:var(--font-sans);"><strong>Reset:</strong> Clear $Q$ to $0$</td></tr>
-                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>1</td><td>0</td><td style="color:#34d399;font-weight:700;">1</td><td style="font-family:var(--font-sans);"><strong>Set:</strong> Set $Q$ to $1$</td></tr>
-                    <tr style="background: rgba(168,85,247,0.14);"><td>1</td><td>1</td><td style="color:#c084fc;font-weight:800;">$\overline{Q_n}$</td><td style="font-family:var(--font-sans); color:#e9d5ff;"><strong>Toggle:</strong> Flip $0\leftrightarrow 1$!</td></tr>
-                  </tbody>
-                </table>
-                <p style="font-size: 0.78rem; color: var(--text-secondary); margin: 8px 0 0 0;">
-                  <strong>Preview of Week 6:</strong> Because $J=K=1$ toggles $Q$ on every clock pulse, chaining JK flip-flops builds a <strong>binary counter</strong>!
-                </p>
+              <!-- Left: Symbol + Truth Table -->
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <img src="images/jk-flipflop.svg" alt="74LS73 JK Flip-Flop Symbol" style="width: 100%; max-height: 135px; object-fit: contain; border-radius: 8px; border: 1px solid #334155; background: #0b1120;">
+                <div class="card" style="padding: 10px 14px; border-left: 4px solid #a855f7;">
+                  <div style="font-weight: 800; color: #c084fc; font-size: 0.86rem; margin-bottom: 4px;">📋 JK Flip-Flop State Table (On Clock Edge)</div>
+                  <table style="width: 100%; border-collapse: collapse; font-size: 0.76rem; font-family: var(--font-mono); text-align: center;">
+                    <thead>
+                      <tr style="border-bottom: 2px solid #334155; color: #94a3b8;">
+                        <th>J</th><th>K</th><th>Next $Q_{n+1}$</th><th>Mode</th>
+                      </tr>
+                    </thead>
+                    <tbody style="color: #cbd5e1;">
+                      <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>0</td><td>0</td><td style="color:#fbbf24;font-weight:700;">$Q_n$</td><td style="font-family:var(--font-sans);"><strong>Hold:</strong> Keep old state</td></tr>
+                      <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>0</td><td>1</td><td style="color:#f87171;font-weight:700;">0</td><td style="font-family:var(--font-sans);"><strong>Reset:</strong> Clear $Q$ to $0$</td></tr>
+                      <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>1</td><td>0</td><td style="color:#34d399;font-weight:700;">1</td><td style="font-family:var(--font-sans);"><strong>Set:</strong> Set $Q$ to $1$</td></tr>
+                      <tr style="background: rgba(168,85,247,0.14);"><td>1</td><td>1</td><td style="color:#c084fc;font-weight:800;">$\overline{Q_n}$</td><td style="font-family:var(--font-sans); color:#e9d5ff;"><strong>Toggle:</strong> Flip $0\leftrightarrow 1$!</td></tr>
+                    </tbody>
+                  </table>
+                  <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 6px 0 0 0;">
+                    <strong>Preview of Week 6:</strong> Chaining JK flip-flops in Toggle mode builds a <strong>binary counter</strong>!
+                  </p>
+                </div>
               </div>
 
               <!-- Right: Worked Example 3 + Fill-in-the-Blank -->
@@ -707,14 +710,17 @@
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; align-items: stretch;">
-              <!-- Left: Controls -->
-              <div class="card" style="padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+              <!-- Left: Symbol + Controls -->
+              <div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
                   <div class="card-title" id="sim-mode-title">🔌 SR Latch Controls</div>
-                  <p id="sim-mode-desc" style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 12px;">
+                  <p id="sim-mode-desc" style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px;">
                     Toggle S and R. Notice how S=0, R=0 holds the last output state!
                   </p>
-                  <div id="sim-controls-area" style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 10px 0;">
+                  <div style="text-align: center; margin-bottom: 8px;">
+                    <img id="sim-symbol-img" src="images/sr-latch.svg" alt="Active Latch/Flip-Flop Symbol" style="max-width: 260px; max-height: 135px; object-fit: contain; border-radius: 8px; border: 1px solid #334155; background: #0b1120;">
+                  </div>
+                  <div id="sim-controls-area" style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 8px 0;">
                     <!-- Populated by JS -->
                   </div>
                 </div>
@@ -1261,12 +1267,14 @@
     function renderSimControls() {
       const titleEl = document.getElementById('sim-mode-title');
       const descEl = document.getElementById('sim-mode-desc');
+      const symEl = document.getElementById('sim-symbol-img');
       const area = document.getElementById('sim-controls-area');
       if (!area) return;
 
       if (simMode === 'sr') {
         titleEl.textContent = '🔌 SR Latch Controls (Unclocked)';
         descEl.textContent = 'Toggle S (Set) and R (Reset). S=0, R=0 holds the last output state!';
+        if (symEl) { symEl.src = 'images/sr-latch.svg'; symEl.alt = 'SR Latch Symbol'; }
         area.innerHTML = `
           <button class="ff-btn ${srS ? 'on' : ''}" onclick="toggleSR('S')">S (Set): ${srS}</button>
           <button class="ff-btn ${srR ? 'on' : ''}" onclick="toggleSR('R')">R (Reset): ${srR}</button>
@@ -1274,6 +1282,7 @@
       } else if (simMode === 'd') {
         titleEl.textContent = '⏱️ D Flip-Flop Controls (Edge-Triggered)';
         descEl.textContent = 'Set D (0 or 1), then click Pulse CLK ↑ to capture D into Q.';
+        if (symEl) { symEl.src = 'images/d-flipflop.svg'; symEl.alt = '74LS74 D Flip-Flop Symbol'; }
         area.innerHTML = `
           <button class="ff-btn ${dIn ? 'on' : ''}" onclick="toggleD()">D (Data): ${dIn}</button>
           <button class="ff-btn clk-btn" onclick="pulseClockD()">⚡ Pulse CLK &uarr;</button>
@@ -1281,6 +1290,7 @@
       } else {
         titleEl.textContent = '🔁 JK Flip-Flop Controls (Edge-Triggered)';
         descEl.textContent = 'Set J and K, then click Pulse CLK ↑. Try J=1, K=1 to watch Q toggle!';
+        if (symEl) { symEl.src = 'images/jk-flipflop.svg'; symEl.alt = '74LS73 JK Flip-Flop Symbol'; }
         area.innerHTML = `
           <button class="ff-btn ${jkJ ? 'on' : ''}" onclick="toggleJK('J')">J: ${jkJ}</button>
           <button class="ff-btn ${jkK ? 'on' : ''}" onclick="toggleJK('K')">K: ${jkK}</button>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" width="100%" height="100%">
+  <rect width="880" height="250" rx="12" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+  <text x="20" y="22" fill="#38bdf8" font-family="'Inter', sans-serif" font-weight="800" font-size="11.5">4-STAGE BINARY COUNTING &amp; FREQUENCY DIVISION WAVEFORMS (0000 → 1111)</text>
+
+  <!-- CLK (f) - 16 cycles -->
+  <text x="18" y="54" fill="#fbbf24" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="800">CLK (f)</text>
+  <polyline fill="none" stroke="#fbbf24" stroke-width="2"
+    points="110,58 132,58 132,38 154,38 154,58 176,58 176,38 198,38 198,58 220,58 220,38 242,38 242,58 264,58 264,38 286,38 286,58 308,58 308,38 330,38 330,58 352,58 352,38 374,38 374,58 396,58 396,38 418,38 418,58 440,58 440,38 462,38 462,58 484,58 484,38 506,38 506,58 528,58 528,38 550,38 550,58 572,58 572,38 594,38 594,58 616,58 616,38 638,38 638,58 660,58 660,38 682,38 682,58 704,58 704,38 726,38 726,58 748,58 748,38 770,38 770,58 792,58 792,38 814,38 814,58 836,58"/>
+
+  <!-- Q0 (f/2) -->
+  <text x="18" y="92" fill="#34d399" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="800">Q0 (f/2)</text>
+  <polyline fill="none" stroke="#10b981" stroke-width="2.2"
+    points="110,96 154,96 154,76 198,76 198,96 242,96 242,76 286,76 286,96 330,96 330,76 374,76 374,96 418,96 418,76 462,76 462,96 506,96 506,76 550,76 550,96 594,96 594,76 638,76 638,96 682,96 682,76 726,76 726,96 770,96 770,76 814,76 814,96 836,96"/>
+
+  <!-- Q1 (f/4) -->
+  <text x="18" y="130" fill="#c084fc" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="800">Q1 (f/4)</text>
+  <polyline fill="none" stroke="#a855f7" stroke-width="2.2"
+    points="110,134 198,134 198,114 286,114 286,134 374,134 374,114 462,114 462,134 550,134 550,114 638,114 638,134 726,134 726,114 814,114 814,134 836,134"/>
+
+  <!-- Q2 (f/8) -->
+  <text x="18" y="168" fill="#fbbf24" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="800">Q2 (f/8)</text>
+  <polyline fill="none" stroke="#f59e0b" stroke-width="2.2"
+    points="110,172 286,172 286,152 462,152 462,172 638,172 638,152 814,152 814,172 836,172"/>
+
+  <!-- Q3 (f/16) -->
+  <text x="18" y="206" fill="#f472b6" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="800">Q3 (f/16)</text>
+  <polyline fill="none" stroke="#ec4899" stroke-width="2.2"
+    points="110,210 462,210 462,190 814,190 814,210 836,210"/>
+
+  <!-- Count Labels 0 to 15 -->
+  <g fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="700" text-anchor="middle">
+    <text x="132" y="234">0</text><text x="176" y="234">1</text><text x="220" y="234">2</text><text x="264" y="234">3</text>
+    <text x="308" y="234">4</text><text x="352" y="234">5</text><text x="396" y="234">6</text><text x="440" y="234">7</text>
+    <text x="484" y="234">8</text><text x="528" y="234">9</text><text x="572" y="234">10</text><text x="616" y="234">11</text>
+    <text x="660" y="234">12</text><text x="704" y="234">13</text><text x="748" y="234">14</text><text x="792" y="234">15</text>
+    <text x="826" y="234">0</text>
+  </g>
+</svg>

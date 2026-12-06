@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 19: Electronic Devices &amp; Circuits — Digital Week 6: Counters</title>
+  <meta name="description"
+    content="Unit 19 Learning Aim B Week 6: Counters — Make It Count. Start with a 2-stage counter (1 × 74LS73) and scale up to a 4-stage binary ripple counter (2 × 74LS73).">
+
+  <link rel="stylesheet" href="../../shared/css/presentation.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <style>
+    .hero-title {
+      font-size: 2.6rem; font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 30%, #38bdf8 75%, #10b981);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 8px; letter-spacing: -0.5px; line-height: 1.15;
+    }
+    .hero-subtitle { font-size: 1.12rem; font-weight: 600; color: #94a3b8; margin-bottom: 14px; }
+    .badge-bar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .badge-pill {
+      background: rgba(0, 151, 157, 0.2); border: 1px solid var(--accent-arduino);
+      color: var(--accent-cyan); font-size: 0.84rem; font-weight: 700;
+      padding: 5px 12px; border-radius: 20px;
+    }
+    .badge-pill.aim-b-pill { background: rgba(245, 158, 11, 0.2); border-color: #f59e0b; color: #fbbf24; }
+    .badge-pill.role-pill { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #7dd3fc; }
+    .badge-pill.poe-pill { background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #34d399; }
+
+    .video-responsive-wrapper {
+      position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;
+      border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.4);
+      background: #020617; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .video-responsive-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+
+    .prediction-box { background: rgba(30, 41, 59, 0.5); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+    .prediction-options { display: flex; flex-direction: column; gap: 7px; }
+    .pred-btn {
+      background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-subtle);
+      color: var(--text-secondary); padding: 8px 12px; border-radius: 6px;
+      font-size: 0.84rem; text-align: left; cursor: pointer; transition: var(--transition-smooth);
+    }
+    .pred-btn:hover { background: rgba(56, 189, 248, 0.15); border-color: var(--accent-cyan); color: #ffffff; }
+    .pred-btn.correct { background: rgba(16, 185, 129, 0.2) !important; border-color: #10b981 !important; color: #34d399 !important; font-weight: 700; }
+    .pred-btn.incorrect { background: rgba(239, 68, 68, 0.2) !important; border-color: #ef4444 !important; color: #f87171 !important; }
+
+    .led-bank { display: flex; gap: 14px; justify-content: center; margin: 14px 0; flex-wrap: wrap; }
+    .led-bit {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      background: #0f172a; border: 2px solid #334155; border-radius: 10px;
+      padding: 10px 14px; min-width: 82px; transition: all 0.2s ease;
+    }
+    .led-bit.hidden-stage { opacity: 0.25; border-style: dashed; }
+    .led-bulb {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #1e293b; border: 2px solid #475569; transition: all 0.15s ease;
+    }
+    .led-bulb.on {
+      background: #22c55e; border-color: #86efac;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.85);
+    }
+    .state-row-active { background: rgba(56, 189, 248, 0.22) !important; color: #ffffff !important; font-weight: 800; }
+    .mode-pill {
+      padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      border: 1px solid #334155; background: #0f172a; color: #94a3b8;
+    }
+    .mode-pill.active { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #38bdf8; }
+  </style>
+</head>
+
+<body>
+  <div id="app-container">
+    <div id="deck-viewport">
+
+      <header class="deck-header">
+        <div class="header-left">
+          <a href="../../index.html" class="nav-hub-link" title="Return to Course Homepage Hub">🏠 Course Hub</a>
+          <div class="brand-badge">
+            <span class="pill" style="background: rgba(245, 158, 11, 0.25); color: #fbbf24; border: 1px solid #f59e0b;">AIM B • WEEK 6</span>
+            <span>Digital Electronics</span>
+            <span style="color: var(--text-muted);">|</span>
+            <span id="header-slide-topic" style="color: var(--accent-cyan); font-weight: 600;">Counters: Make It Count</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a href="https://www.futurlec.com/IC74LS00Series.shtml" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+            📑 IC Datasheets
+          </a>
+          <button class="btn btn-secondary" id="open-a11y-drawer" title="Accessibility &amp; Inclusion (Key: A)">⚙️ Accessibility</button>
+          <button class="btn btn-secondary" id="open-slide-matrix" title="View all slides overview (Key: M)">🗺️ Slide Map</button>
+        </div>
+      </header>
+
+      <main id="slides-wrapper">
+
+        <!-- SLIDE 1: WELCOME & BRIEFING -->
+        <section class="slide active" id="slide-1">
+          <div class="slide-body" style="justify-content: flex-start; align-items: flex-start;">
+            <div class="badge-bar">
+              <span class="badge-pill aim-b-pill">Learning Aim B: Digital Electronics • Week 6</span>
+              <span class="badge-pill role-pill">Role: Production Line Test Engineer</span>
+              <span class="badge-pill poe-pill">PoE Reference: B06 Counter Investigation</span>
+            </div>
+            <h1 class="hero-title">Counters: “Make It Count”</h1>
+            <p class="hero-subtitle">
+              Start small with a <strong>2-stage counter</strong> (1 × `74LS73` chip, counting `00–11`), then scale up to a <strong>4-stage counter</strong> (2 × `74LS73` chips, counting `0000–1111`).
+            </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; margin-top: 10px;">
+              <div class="card" style="padding: 16px;">
+                <div class="card-title">🎯 What You Will Learn Today</div>
+                <ul style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.55; padding-left: 18px; margin: 0;">
+                  <li><strong>2-Stage Foundation:</strong> See how two `74LS73` flip-flops count `00 → 01 → 10 → 11` (0 to 3).</li>
+                  <li><strong>Scale Up to 4 Stages:</strong> Chain a second `74LS73` chip to count `0000 → 1111` (0 to 15).</li>
+                  <li><strong>Frequency Division:</strong> Calculate how each stage halves the clock speed ($f/2, f/4, f/8, f/16$).</li>
+                  <li><strong>Build &amp; Fault-Find:</strong> Simulate, wire on breadboard, and diagnose broken counter stages.</li>
+                </ul>
+              </div>
+              <div class="card" style="padding: 16px; border-left: 4px solid #f59e0b;">
+                <div class="card-title" style="color: #fbbf24;">📋 Your Workplace Task</div>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 10px;">
+                  “A factory conveyor belt needs a binary counter to track bottles passing a sensor! You will prove the concept with a 2-stage counter first, then scale it up to a 4-stage counter for 16-item crates.”
+                </p>
+                <div style="background: #0f172a; border-radius: 6px; padding: 8px 12px; font-size: 0.8rem; color: #38bdf8;">
+                  📅 <strong>Session Date:</strong> 7 Dec 2026 &bull; <strong>Workflow:</strong> Predict &rarr; Simulate &rarr; Build &rarr; Explain
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 2: ENGINEERING TOOLBOX RETRIEVAL -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-tag">START OF LESSON &bull; CUMULATIVE RETRIEVAL</div>
+            <h2 class="slide-title">Back to the Bench: Quick Recall</h2>
+            <div class="slide-subtitle">Check your recall of `74LS73` JK flip-flops and binary numbers before building.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%;">
+              <div class="card">
+                <div class="card-title">1. Making `74LS73` Toggle</div>
+                <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 8px;">
+                  To make a `74LS73` JK flip-flop flip $Q$ on every falling clock edge (`CLK ↓`), what must $J$ and $K$ connect to?
+                </p>
+                <div class="prediction-box" style="margin-top:0;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'J=1 and K=1 (+5V) puts the JK flip-flop into Toggle mode.')">$J = 1,\; K = 1$ (+5 V)</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'J=0, K=0 holds the old output.')">$J = 0,\; K = 0$</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'J=1, K=0 forces Q=1 every time.')">$J = 1,\; K = 0$</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">2. Scaling Binary Bits</div>
+                <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 8px;">
+                  A 2-stage counter has 4 states (`00`–`11`). When you double it to 4 stages, how many states can it count?
+                </p>
+                <div class="prediction-box" style="margin-top:0;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, false, '8 states (0–7) is a 3-stage counter.')">8 states (0 to 7)</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, true, '2⁴ = 16 states: 0000 (0) all the way to 1111 (15)!')">16 states (0 to 15)</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, '4 is the number of bits, not the number of states.')">4 states (0 to 3)</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">3. Active-Low $\overline{\text{CLR}}$</div>
+                <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 8px;">
+                  On the `74LS73`, $\overline{\text{CLR}}$ is active-low. If you leave $\overline{\text{CLR}}$ at `0 V`, what happens?
+                </p>
+                <div class="prediction-box" style="margin-top:0;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Active-low CLR=0 forces Q=0 and blocks counting. Keep CLR at +5V to count!')">$Q$ stays stuck at `0`</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, '0V activates Clear, stopping the counter.')">It counts normally</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'CLR clears Q to 0, not 1.')">$Q$ stays stuck at `1`</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 3: VIDEO MASTERCLASS -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-tag">CONCEPT HOOK &bull; PLAYLIST VIDEO (EP 061)</div>
+            <h2 class="slide-title">Video Masterclass: Binary Counter &amp; Timer Circuit</h2>
+            <div class="slide-subtitle">Watch how chaining flip-flops creates a multi-stage binary counter and divides the clock frequency.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; width: 100%; align-items: start;">
+              <div>
+                <div class="video-responsive-wrapper">
+                  <iframe src="https://www.youtube-nocookie.com/embed/ts4g_NUuHAc?list=PLxfrSxK7P38X7XfG4X8Y9cdOURvC7ObMF&rel=0"
+                          title="Ep 061: D Flip-Flop Binary Counter/Timer Circuit (Intermation)"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowfullscreen></iframe>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; flex-wrap: wrap; gap: 6px;">
+                  <span style="font-size: 0.78rem; color: #94a3b8;">Source: Intermation Playlist (Ep 061)</span>
+                  <a href="https://www.youtube.com/watch?v=ts4g_NUuHAc&list=PLxfrSxK7P38X7XfG4X8Y9cdOURvC7ObMF" target="_blank" rel="noopener noreferrer" style="font-size: 0.78rem; color: #38bdf8; text-decoration: none;">↗ Open Video in New Tab</a>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="card" style="padding: 14px; border-top: 3px solid #38bdf8;">
+                  <div style="font-weight: 800; font-size: 0.92rem; color: #38bdf8; margin-bottom: 4px;">1. Divide-by-Two Building Block</div>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+                    Each toggle stage cuts the clock frequency in half ($f/2$). On our bench, we wire `74LS73` with $J=K=1$ to do the exact same toggle!
+                  </p>
+                </div>
+                <div class="card" style="padding: 14px; border-top: 3px solid #10b981;">
+                  <div style="font-weight: 800; font-size: 0.92rem; color: #34d399; margin-bottom: 4px;">2. Start 2-Stage, Scale to 4-Stage</div>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+                    Watch how 2 stages count `00`–`11`, and how adding 2 more stages scales cleanly to `0000`–`1111` (16 states).
+                  </p>
+                </div>
+                <div class="card" style="padding: 12px 14px; border-top: 3px solid #f59e0b;">
+                  <div style="font-weight: 800; font-size: 0.86rem; color: #fbbf24; margin-bottom: 4px;">📺 Companion Episode</div>
+                  <a href="https://www.youtube.com/watch?v=lxNmz_iEAX0&list=PLxfrSxK7P38X7XfG4X8Y9cdOURvC7ObMF" target="_blank" rel="noopener noreferrer" style="font-size: 0.8rem; color: #38bdf8; text-decoration: none;">
+                    Ep 060: Divide-by-Two Circuit &rarr;
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 4: HOW FLIP-FLOPS COUNT -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-tag">CORE IDEA &bull; PLAIN ENGLISH</div>
+            <h2 class="slide-title">How Do Flip-Flops Count?</h2>
+            <div class="slide-subtitle">One toggling flip-flop only counts `0, 1, 0, 1`. Chain them together like a car odometer to count higher!</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%;">
+              <div class="card" style="padding: 16px;">
+                <div class="card-title">🚗 The Car Odometer Rule</div>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.55;">
+                  When the <strong>1s digit</strong> finishes a cycle and drops from $9 \to 0$, it nudges the <strong>10s digit</strong> up by 1.
+                </p>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.55; margin-top: 8px;">
+                  In binary, each stage goes $0 \to 1 \to 0$. Whenever stage $Q_n$ drops from <strong>$1 \to 0$ (a falling edge $\downarrow$)</strong>, it clocks the next stage!
+                </p>
+              </div>
+              <div class="card" style="padding: 16px; border-left: 4px solid #f59e0b;">
+                <div class="card-title" style="color: #fbbf24;">⚡ Why It’s Called a “Ripple” Counter</div>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.55;">
+                  Only the first flip-flop (`FF0`) hears the main clock directly. The trigger <strong>ripples</strong> down the chain like dominoes:
+                </p>
+                <div style="background: #0f172a; border-radius: 8px; padding: 10px 12px; font-family: var(--font-mono); font-size: 0.84rem; color: #38bdf8; margin-top: 8px;">
+                  Main CLK &rarr; FF0 (Q0) &rarr; FF1 (Q1) &rarr; FF2 (Q2) &rarr; FF3 (Q3)
+                </div>
+                <p style="font-size: 0.82rem; color: #94a3b8; margin-top: 8px;">
+                  Because `74LS73` triggers on a <strong>falling edge ($\downarrow$)</strong>, wiring $Q$ straight into the next `CLK` makes it <strong>count UP</strong>!
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 5: START SMALL — 2-STAGE COUNTER -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-tag">STEP 1 &bull; 2-STAGE COUNTER (1 × 74LS73)</div>
+            <h2 class="slide-title">Start Small: 2-Stage Binary Counter (`00` to `11`)</h2>
+            <div class="slide-subtitle">One `74LS73` chip holds 2 flip-flops — enough to build a complete 2-bit counter (4 states: 0, 1, 2, 3).</div>
+          </div>
+          <div class="slide-body">
+            <div style="width: 100%; margin-bottom: 10px;">
+              <img src="images/two-stage-counter.svg" alt="2-Stage Binary Ripple Counter using one 74LS73 IC" style="width: 100%; max-height: 215px; object-fit: contain; border-radius: 10px; border: 1px solid #334155; background: #0b1120;">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%;">
+              <div class="card" style="padding: 12px 14px; border-left: 4px solid #10b981;">
+                <div style="font-weight: 800; color: #34d399; font-size: 0.86rem; margin-bottom: 4px;">🧪 Worked Example 1: `01` (1) &rarr; `10` (2)</div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">
+                  The 2-stage counter is at <strong>$Q_1\,Q_0 = 01$</strong>. One falling clock edge arrives at `CLK0`:<br>
+                  &bull; <strong>FF0 ($Q_0$):</strong> Toggles $1 \to 0$.<br>
+                  &bull; <strong>FF1 ($Q_1$):</strong> Sees $Q_0$ drop $1 \to 0$ (falling edge!), so $Q_1$ toggles $0 \to 1$.<br>
+                  &bull; <strong>New output:</strong> <strong>`10` (Decimal 2)</strong>!
+                </div>
+              </div>
+              <div class="card" style="padding: 12px 14px; border-left: 4px solid #38bdf8;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.86rem; margin-bottom: 6px;">✍️ Your Turn — 2-Stage Wrap-Around</div>
+                <div class="self-check-card" data-expected="00" data-type="exact" data-hint="Q0 drops 1→0, which clocks FF1 so Q1 also drops 1→0. The counter wraps back to 00!" style="background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 8px 10px;">
+                  <div style="font-size: 0.78rem; color: #cbd5e1; margin-bottom: 6px;">The 2-stage counter is at $Q_1\,Q_0 =$ `11` (3). One more falling clock arrives. New output = ?</div>
+                  <div style="display: flex; gap: 6px;">
+                    <input type="text" class="self-check-input" placeholder="e.g. 00" style="width: 100%; padding: 4px 8px; font-size: 0.82rem;">
+                    <button class="self-check-btn btn btn-primary" style="padding: 4px 10px; font-size: 0.76rem;">Check</button>
+                  </div>
+                  <div class="self-check-feedback" style="font-size: 0.74rem; margin-top: 4px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 6: SCALE UP — 4-STAGE COUNTER -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-tag">STEP 2 &bull; SCALING UP TO 4 STAGES (2 × 74LS73)</div>
+            <h2 class="slide-title">Scale Up! 4-Stage Binary Counter (`0000` to `1111`)</h2>
+            <div class="slide-subtitle">Want to count to 15 instead of 3? Simply repeat the exact same wiring with a second `74LS73` chip ($Q_1 \to \text{CLK}_2$, $Q_2 \to \text{CLK}_3$).</div>
+          </div>
+          <div class="slide-body">
+            <div style="width: 100%; margin-bottom: 10px;">
+              <img src="images/four-stage-counter.svg" alt="4-Stage Binary Ripple Counter using two 74LS73 ICs" style="width: 100%; max-height: 215px; object-fit: contain; border-radius: 10px; border: 1px solid #334155; background: #0b1120;">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%;">
+              <div class="card" style="padding: 12px 14px; border-left: 4px solid #f59e0b;">
+                <div style="font-weight: 800; color: #fbbf24; font-size: 0.86rem; margin-bottom: 4px;">🧪 Worked Example 2: `0111` (7) &rarr; `1000` (8)</div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45;">
+                  Counter holds <strong>$Q_3\,Q_2\,Q_1\,Q_0 = 0111$</strong>. One falling edge arrives at `CLK0`:<br>
+                  &bull; $Q_0$ drops $1 \to 0$ &rarr; clocks `FF1` ($Q_1$ drops $1 \to 0$)<br>
+                  &bull; $Q_1$ drops $1 \to 0$ &rarr; clocks `FF2` ($Q_2$ drops $1 \to 0$)<br>
+                  &bull; $Q_2$ drops $1 \to 0$ &rarr; clocks `FF3` ($Q_3$ flips $0 \to 1$)! Result: <strong>`1000` (8)</strong>.
+                </div>
+              </div>
+              <div class="card" style="padding: 12px 14px; border-left: 4px solid #38bdf8;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.86rem; margin-bottom: 6px;">✍️ Your Turn — Trace the 4-Bit Ripple</div>
+                <div class="self-check-card" data-expected="1010" data-type="exact" data-hint="Q0 drops 1→0, which clocks FF1 (Q1 flips 0→1). Q1 rose (didn't fall), so FF2 and FF3 hold! Result: 1010 (10)." style="background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 8px 10px;">
+                  <div style="font-size: 0.78rem; color: #cbd5e1; margin-bottom: 6px;">Counter is at `1001` (9). One falling clock edge arrives at `CLK0`. New 4-bit output = ?</div>
+                  <div style="display: flex; gap: 6px;">
+                    <input type="text" class="self-check-input" placeholder="e.g. 1010" style="width: 100%; padding: 4px 8px; font-size: 0.82rem;">
+                    <button class="self-check-btn btn btn-primary" style="padding: 4px 10px; font-size: 0.76rem;">Check</button>
+                  </div>
+                  <div class="self-check-feedback" style="font-size: 0.74rem; margin-top: 4px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 7: TIMING DIAGRAM & FREQUENCY DIVISION -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-tag">WORKED EXAMPLE 3 &bull; WAVEFORMS &amp; FREQUENCY DIVISION</div>
+            <h2 class="slide-title">Each Stage Halves the Clock Speed</h2>
+            <div class="slide-subtitle">A 2-stage counter divides frequency by $4$ ($f/4$). Scaling to 4 stages divides frequency by $16$ ($f/16$).</div>
+          </div>
+          <div class="slide-body">
+            <div style="width: 100%; margin-bottom: 10px;">
+              <img src="images/counter-timing-wave.svg" alt="4-Stage Timing Waveform CLK, Q0, Q1, Q2, Q3" style="width: 100%; max-height: 215px; object-fit: contain; border-radius: 10px; border: 1px solid #334155; background: #0b1120;">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%;">
+              <div class="card" style="padding: 12px 14px; border-left: 4px solid #10b981;">
+                <div style="font-weight: 800; color: #34d399; font-size: 0.86rem; margin-bottom: 4px;">🧪 Worked Example 3: $80\,\text{Hz}$ Input Clock</div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">
+                  &bull; <strong>$Q_0$ ($f/2$):</strong> $80 \div 2 = \mathbf{40\,\text{Hz}}$<br>
+                  &bull; <strong>$Q_1$ ($f/4$):</strong> $80 \div 4 = \mathbf{20\,\text{Hz}}$ (2-stage output)<br>
+                  &bull; <strong>$Q_2$ ($f/8$):</strong> $80 \div 8 = \mathbf{10\,\text{Hz}}$<br>
+                  &bull; <strong>$Q_3$ ($f/16$):</strong> $80 \div 16 = \mathbf{5\,\text{Hz}}$ (4-stage output)
+                </div>
+              </div>
+              <div class="card" style="padding: 12px 14px; border-left: 4px solid #38bdf8;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.86rem; margin-bottom: 6px;">✍️ Your Turn — Frequency at $Q_3$</div>
+                <div class="self-check-card" data-expected="100" data-type="exact" data-hint="Stage Q3 divides by 2⁴ = 16. 1600 Hz ÷ 16 = 100 Hz!" style="background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 8px 10px;">
+                  <div style="font-size: 0.78rem; color: #cbd5e1; margin-bottom: 6px;">A $1600\,\text{Hz}$ clock enters `CLK0`. What frequency (in Hz) appears at <strong>$Q_3$</strong>?</div>
+                  <div style="display: flex; gap: 6px; align-items: center;">
+                    <input type="text" class="self-check-input" placeholder="Hz" style="width: 100%; padding: 4px 8px; font-size: 0.82rem;">
+                    <span style="font-family: var(--font-mono); font-size: 0.82rem;">Hz</span>
+                    <button class="self-check-btn btn btn-primary" style="padding: 4px 10px; font-size: 0.76rem;">Check</button>
+                  </div>
+                  <div class="self-check-feedback" style="font-size: 0.74rem; margin-top: 4px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 8: INTERACTIVE COUNTER SIMULATOR (2-STAGE & 4-STAGE) -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-tag">INTERACTIVE LAB &bull; PREDICT &rarr; TEST</div>
+            <h2 class="slide-title">Interactive Counter Lab: 2-Stage vs. 4-Stage</h2>
+            <div class="slide-subtitle">Start in <strong>2-Stage Mode (0–3)</strong>, then switch to <strong>4-Stage Mode (0–15)</strong> to see it scale up!</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; width: 100%; align-items: start;">
+              <div class="card" style="padding: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                  <div style="display: flex; gap: 6px;">
+                    <button class="mode-pill active" id="mode-2-btn" onclick="setCounterStages(2)">2-Stage (0–3)</button>
+                    <button class="mode-pill" id="mode-4-btn" onclick="setCounterStages(4)">4-Stage (0–15)</button>
+                  </div>
+                  <div style="font-family: var(--font-mono); font-size: 1rem; color: #38bdf8;">
+                    Dec: <strong id="sim-dec">0</strong> &nbsp;|&nbsp; Bin: <strong id="sim-bin">00</strong>
+                  </div>
+                </div>
+
+                <div class="led-bank">
+                  <div class="led-bit hidden-stage" id="wrap-led-3">
+                    <div class="led-bulb" id="cnt-led-3"></div>
+                    <strong style="color:#f472b6; font-size:0.84rem;">Q3 (8s)</strong>
+                    <span style="font-size:0.72rem; color:#94a3b8;">f/16</span>
+                  </div>
+                  <div class="led-bit hidden-stage" id="wrap-led-2">
+                    <div class="led-bulb" id="cnt-led-2"></div>
+                    <strong style="color:#fbbf24; font-size:0.84rem;">Q2 (4s)</strong>
+                    <span style="font-size:0.72rem; color:#94a3b8;">f/8</span>
+                  </div>
+                  <div class="led-bit" id="wrap-led-1">
+                    <div class="led-bulb" id="cnt-led-1"></div>
+                    <strong style="color:#38bdf8; font-size:0.84rem;">Q1 (2s)</strong>
+                    <span style="font-size:0.72rem; color:#94a3b8;">f/4</span>
+                  </div>
+                  <div class="led-bit" id="wrap-led-0">
+                    <div class="led-bulb" id="cnt-led-0"></div>
+                    <strong style="color:#34d399; font-size:0.84rem;">Q0 (1s)</strong>
+                    <span style="font-size:0.72rem; color:#94a3b8;">f/2</span>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+                  <button class="btn btn-primary" onclick="pulseCounter()">⚡ Pulse Clock (CLK ↓)</button>
+                  <button class="btn btn-secondary" id="btn-auto" onclick="toggleAutoClock()">▶ Auto-Run</button>
+                  <button class="btn btn-secondary" onclick="resetCounter()">↺ Reset (CLR)</button>
+                </div>
+
+                <div id="sim-explain" style="margin-top: 10px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 12px; font-size: 0.8rem; color: #cbd5e1;">
+                  2-Stage Mode active (counts 00–11). Click <strong>Pulse Clock</strong> to step!
+                </div>
+              </div>
+
+              <div class="card" style="padding: 14px;">
+                <div style="font-weight: 800; font-size: 0.86rem; color: #e2e8f0; margin-bottom: 6px;" id="table-title">Count Sequence (0–3)</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <table style="width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:0.75rem; text-align:center;">
+                    <thead><tr style="border-bottom:1px solid #334155; color:#94a3b8;"><th>Dec</th><th>Q3</th><th>Q2</th><th>Q1</th><th>Q0</th></tr></thead>
+                    <tbody id="seq-body-a">
+                      <tr id="seq-row-0"><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                      <tr id="seq-row-1"><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+                      <tr id="seq-row-2"><td>2</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+                      <tr id="seq-row-3"><td>3</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+                      <tr id="seq-row-4" class="stage4-only" style="display:none;"><td>4</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+                      <tr id="seq-row-5" class="stage4-only" style="display:none;"><td>5</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+                      <tr id="seq-row-6" class="stage4-only" style="display:none;"><td>6</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+                      <tr id="seq-row-7" class="stage4-only" style="display:none;"><td>7</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+                    </tbody>
+                  </table>
+                  <table id="seq-table-b" style="width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:0.75rem; text-align:center; display:none;">
+                    <thead><tr style="border-bottom:1px solid #334155; color:#94a3b8;"><th>Dec</th><th>Q3</th><th>Q2</th><th>Q1</th><th>Q0</th></tr></thead>
+                    <tbody>
+                      <tr id="seq-row-8"><td>8</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+                      <tr id="seq-row-9"><td>9</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+                      <tr id="seq-row-10"><td>10</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+                      <tr id="seq-row-11"><td>11</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+                      <tr id="seq-row-12"><td>12</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+                      <tr id="seq-row-13"><td>13</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+                      <tr id="seq-row-14"><td>14</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+                      <tr id="seq-row-15"><td>15</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 9: HARDWARE PINOUTS -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-tag">HARDWARE PREP &bull; 74LS73 PINOUTS</div>
+            <h2 class="slide-title">Wiring 1 Chip (2-Stage) &rarr; 2 Chips (4-Stage)</h2>
+            <div class="slide-subtitle">Each `74LS73` has 2 JK flip-flops. Wire IC1 first for 2 stages, then add IC2 for 4 stages!</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; align-items: start;">
+              <div class="card" style="padding: 14px; border-left: 4px solid #ef4444;">
+                <div class="card-title" style="color: #f87171;">⚠️ Non-Standard Power Pins on `74LS73`!</div>
+                <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 8px;">
+                  Unlike most 14-pin TTL chips, `74LS73` does <strong>NOT</strong> use pins 14 &amp; 7 for power:
+                </p>
+                <ul style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6; padding-left: 18px; margin: 0;">
+                  <li><strong>Pin 4 = +5 V ($V_{CC}$)</strong> on both IC1 &amp; IC2</li>
+                  <li><strong>Pin 11 = 0 V (GND)</strong> on both IC1 &amp; IC2</li>
+                  <li><strong>All $J, K$ pins to +5 V:</strong> Pins <strong>14, 3, 7, 10</strong></li>
+                  <li><strong>All $\overline{\text{CLR}}$ pins to +5 V:</strong> Pins <strong>2, 6</strong></li>
+                </ul>
+              </div>
+
+              <div class="card" style="padding: 14px; border-left: 4px solid #38bdf8;">
+                <div class="card-title" style="color: #38bdf8;">🔌 Pin-by-Pin Signal Chain</div>
+                <table style="width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:0.76rem; text-align:left;">
+                  <thead>
+                    <tr style="border-bottom:2px solid #334155; color:#94a3b8;">
+                      <th style="padding:4px;">Stage</th><th style="padding:4px;">Chip</th><th style="padding:4px;">CLK In</th><th style="padding:4px;">Q Out</th><th style="padding:4px;">Next Wire</th>
+                    </tr>
+                  </thead>
+                  <tbody style="color:#cbd5e1;">
+                    <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td style="padding:4px;">FF0 (1s)</td><td>IC1-A</td><td>Pin 1</td><td>Pin 12 ($Q_0$)</td><td>&rarr; IC1 Pin 5</td></tr>
+                    <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td style="padding:4px;">FF1 (2s)</td><td>IC1-B</td><td>Pin 5</td><td>Pin 9 ($Q_1$)</td><td>&rarr; IC2 Pin 1</td></tr>
+                    <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td style="padding:4px;">FF2 (4s)</td><td>IC2-A</td><td>Pin 1</td><td>Pin 12 ($Q_2$)</td><td>&rarr; IC2 Pin 5</td></tr>
+                    <tr><td style="padding:4px;">FF3 (8s)</td><td>IC2-B</td><td>Pin 5</td><td>Pin 9 ($Q_3$)</td><td>MSB LED</td></tr>
+                  </tbody>
+                </table>
+                <p style="font-size:0.78rem; color:#94a3b8; margin-top:8px;">Use a $220\,\Omega$–$330\,\Omega$ resistor in series with every LED.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 10: SIMULATION FIRST -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-tag">VIRTUAL PROTOTYPING &bull; PREDICT &rarr; SIMULATE</div>
+            <h2 class="slide-title">Simulate in Tinkercad / Multisim</h2>
+            <div class="slide-subtitle">Build and test the 2-stage counter first, then add the second `74LS73` to verify `0000–1111`.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%;">
+              <div class="card" style="padding: 16px;">
+                <div class="card-title">💻 Incremental Simulation Steps</div>
+                <ol style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6; padding-left: 20px; margin: 0;">
+                  <li>Place <strong>IC1 (`74LS73`)</strong>, wire Pin 4 (+5V), Pin 11 (GND), and tie $J, K, \overline{\text{CLR}}$ to +5V.</li>
+                  <li>Feed a $1\,\text{Hz}$ clock into Pin 1 (`CLK0`), wire $Q_0$ (Pin 12) &rarr; `CLK1` (Pin 5), and verify `00, 01, 10, 11`.</li>
+                  <li>Add <strong>IC2 (`74LS73`)</strong> and link $Q_1$ (IC1 Pin 9) &rarr; `CLK2` (IC2 Pin 1), $Q_2$ &rarr; `CLK3`.</li>
+                  <li>Verify all 16 states (`0000`–`1111`) and probe $Q_0$–$Q_3$ frequencies!</li>
+                </ol>
+              </div>
+              <div class="card" style="padding: 16px; border-top: 3px solid #10b981;">
+                <div class="card-title" style="color: #34d399;">📸 Evidence to Save for Your Portfolio (PoE B06)</div>
+                <ul style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6; padding-left: 18px; margin: 0;">
+                  <li>2-stage and 4-stage simulation screenshots.</li>
+                  <li>Breadboard photo showing both `74LS73` chips and 4 LEDs.</li>
+                  <li>Measured frequencies at `CLK0`, $Q_0$, $Q_1$, $Q_2$, and $Q_3$.</li>
+                  <li>Short fault-finding note on any issue you traced and fixed.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 11: PHYSICAL BREADBOARD BUILD & SAFETY -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-tag">PRACTICAL HARDWARE BUILD &bull; BENCH ASSEMBLY</div>
+            <h2 class="slide-title">Physical Breadboard Build &amp; Safety</h2>
+            <div class="slide-subtitle">Build stage-by-stage on the breadboard so faults are easy to spot!</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%;">
+              <div class="card" style="padding: 16px; border-left: 4px solid #ef4444;">
+                <div class="card-title" style="color: #f87171;">🦺 Pre-Power Safety Checks</div>
+                <ul style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6; padding-left: 18px; margin: 0;">
+                  <li><strong>Power OFF while wiring:</strong> Never move jumper wires with +5 V live.</li>
+                  <li><strong>5.0 V supply limit:</strong> Keep TTL supply between 4.75 V and 5.25 V.</li>
+                  <li><strong>Check Pin 4 (+5 V) &amp; Pin 11 (GND)</strong> on both `74LS73` chips.</li>
+                  <li><strong>Touch test:</strong> If a chip gets hot after power-on, switch OFF immediately.</li>
+                </ul>
+              </div>
+              <div class="card" style="padding: 16px; border-left: 4px solid #10b981;">
+                <div class="card-title" style="color: #34d399;">🛠️ Build Order (Don’t Wire Blindly!)</div>
+                <ol style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6; padding-left: 20px; margin: 0;">
+                  <li><strong>Stage 1 (Clock):</strong> Confirm your 1 Hz clock LED blinks cleanly.</li>
+                  <li><strong>Stage 2 (IC1 — 2-Stage):</strong> Test `00 → 01 → 10 → 11` on $Q_0, Q_1$.</li>
+                  <li><strong>Stage 3 (IC2 — 4-Stage):</strong> Add $Q_1 \to \text{IC2 Pin 1}$ and test `0000`–`1111`.</li>
+                  <li><strong>Stage 4 (Reset):</strong> Momentarily touch $\overline{\text{CLR}}$ to 0 V and confirm `0000`.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 12: FAULT-FINDING & DIAGNOSTICS -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-tag">BENCH DIAGNOSTICS &bull; BREAK &amp; FIX</div>
+            <h2 class="slide-title">Diagnose the Broken Counter</h2>
+            <div class="slide-subtitle">Use <strong>Observe &rarr; Predict Cause &rarr; Test &rarr; Fix</strong> on these three bench faults.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%;">
+              <div class="card" style="padding: 14px; border-top: 3px solid #f59e0b;">
+                <div style="font-weight: 800; color: #fbbf24; font-size: 0.88rem; margin-bottom: 6px;">Fault A: Counts 0–3 Only!</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px;">$Q_0, Q_1$ count `00–11` fine, but $Q_2, Q_3$ stay OFF (`0`) forever. Likely cause?</p>
+                <div class="prediction-box" style="margin-top:0; padding:8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'IC1 works, so the link Q1 → CLK2 (or IC2 Pin 4/11 power or CLR) is missing!')">Missing $Q_1 \to \text{CLK}_2$ wire (or IC2 power/CLR)</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'If the main clock was dead, Q0 and Q1 would not count.')">Main clock is dead</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 14px; border-top: 3px solid #38bdf8;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.88rem; margin-bottom: 6px;">Fault B: Counts Backwards!</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px;">Counter counts down (`15, 14, 13, 12...`) instead of up (`0, 1, 2, 3...`). Why?</p>
+                <div class="prediction-box" style="margin-top:0; padding:8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Wiring $\\overline{Q}$ instead of $Q$ into the next CLK makes a falling-edge counter count DOWN!')">Wired $\overline{Q}$ instead of $Q$ to next `CLK`</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'A faster clock just counts faster, not backwards.')">Clock frequency is too high</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 14px; border-top: 3px solid #ef4444;">
+                <div style="font-weight: 800; color: #f87171; font-size: 0.88rem; margin-bottom: 6px;">Fault C: Stuck at `0000`</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px;">Power is +5 V and clock blinks, yet all 4 LEDs stay at `0000`. First check?</p>
+                <div class="prediction-box" style="margin-top:0; padding:8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'If active-low CLR is at 0V (or Pin 4/11 power is wrong), all flip-flops stay cleared.')">$\overline{\text{CLR}}$ tied to 0 V (or Pin 4/11 wrong)</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'A backwards Q3 LED would not stop Q0–Q2 from blinking.')">$Q_3$ LED is backwards</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 13: ENGINEER EXIT TICKET -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-tag">END OF LESSON &bull; FORMATIVE CHECK</div>
+            <h2 class="slide-title">Engineer Exit Ticket: Week 6</h2>
+            <div class="slide-subtitle">Answer these three quick questions before packing down your bench.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%;">
+              <div class="card">
+                <div class="card-title">1. Today’s Learning</div>
+                <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 8px;">
+                  Your 4-stage counter is at `1111` (15). One more falling clock arrives. What happens?
+                </p>
+                <div class="prediction-box" style="margin-top:0;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'All 4 stages drop 1→0 in a cascade, wrapping back to 0000!')">It wraps back to `0000` (0)</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, '4 bits cannot display 16 (10000).')">It displays `10000`</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">2. Frequency Division</div>
+                <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 8px;">
+                  A $1600\,\text{Hz}$ clock enters `CLK0`. What frequency appears at $Q_3$?
+                </p>
+                <div class="prediction-box" style="margin-top:0;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, '1600 Hz ÷ 16 = 100 Hz!')">$100\,\text{Hz}$</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, '400 Hz is Q1 (f/4), not Q3 (f/16).')">$400\,\text{Hz}$</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">3. Cumulative (`74LS73`)</div>
+                <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 8px;">
+                  A teammate wires +5 V to Pin 14 and GND to Pin 7 on a `74LS73`. What do you say?
+                </p>
+                <div class="prediction-box" style="margin-top:0;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, '74LS73 uses Pin 4 (+5V) and Pin 11 (GND)!')">Stop! `74LS73` uses Pin 4 (+5V) &amp; Pin 11 (GND).</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Pin 14/7 is wrong for 74LS73 and can damage the chip.')">“That’s standard for all 74LS chips.”</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card" style="margin-top: 14px; width: 100%; border: 1px solid rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08); padding: 12px 16px;">
+              <div style="font-weight: 800; color: #34d399; font-size: 0.94rem;">📁 Portfolio of Evidence B06: Counter Investigation</div>
+              <p style="font-size: 0.82rem; color: var(--text-secondary); margin: 2px 0 0 0;">
+                Keep your 2-stage and 4-stage simulation screenshots, breadboard photos, frequency measurements, and fault-finding notes in your engineering portfolio.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 14: INDEPENDENT PRACTICE QUESTIONS -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-tag">INDEPENDENT PRACTICE &bull; COUNTERS</div>
+            <h2 class="slide-title">Practice Questions: 2-Stage &amp; 4-Stage Counters</h2>
+            <div class="slide-subtitle">Check your understanding of scaling stages, state transitions, and frequency division.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%;">
+              <div class="card" style="padding: 12px;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.85rem; margin-bottom: 4px;">Q1. Scaling Up</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 8px 0;">How many `74LS73` ICs are needed to scale a 2-stage counter up to a 4-stage counter?</p>
+                <div class="prediction-box" style="margin-top:0; padding:8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, '1 IC = 2 flip-flops (2-stage), so 2 ICs = 4 flip-flops (4-stage)!')">2 ICs total (add 1 more `74LS73`)</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, '4 ICs would give 8 flip-flops (an 8-stage counter).')">4 ICs total</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 12px;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.85rem; margin-bottom: 4px;">Q2. 2-Stage Division</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 8px 0;">A $100\,\text{Hz}$ clock drives a 2-stage counter. What is the frequency at $Q_1$?</p>
+                <div class="prediction-box" style="margin-top:0; padding:8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Q1 is f/4, so 100 Hz ÷ 4 = 25 Hz!')">$25\,\text{Hz}$</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, '50 Hz is Q0 (f/2).')">$50\,\text{Hz}$</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 12px;">
+                <div style="font-weight: 800; color: #34d399; font-size: 0.85rem; margin-bottom: 4px;">Q3. Next State</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 8px 0;">4-stage counter holds `0011` (3). After 1 falling clock edge, what does it hold?</p>
+                <div class="prediction-box" style="margin-top:0; padding:8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Q0 drops 1→0, Q1 drops 1→0, clocking FF2 so Q2 becomes 1: 0100 (4)!')">`0100` (4)</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, '0010 is counting down.')">`0010` (2)</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <footer class="deck-footer">
+        <div class="nav-controls">
+          <button class="nav-btn" id="prev-slide" title="Previous Slide (Left Arrow)">◀</button>
+          <button class="nav-btn" id="next-slide" title="Next Slide (Right Arrow)">▶</button>
+          <span class="slide-counter" id="slide-counter">1 / 14</span>
+        </div>
+        <div class="progress-bar-container"><div class="progress-bar-fill" id="progress-bar-fill"></div></div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <span style="font-size: 0.8rem; color: var(--text-muted);">Digital Electronics • Level 3 Engineering</span>
+        </div>
+      </footer>
+    </div>
+
+    <div id="slide-matrix-modal" class="modal-overlay">
+      <div class="slide-matrix-card">
+        <div class="slide-matrix-header">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 1.25rem;">🗺️</span>
+            <div>
+              <h3 style="font-size: 1.1rem; color: #ffffff; margin: 0;">Session Slide Matrix</h3>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">Click any slide card to jump directly (or press 'M')</p>
+            </div>
+          </div>
+          <button id="close-slide-matrix" class="drawer-close-btn" style="padding: 6px 12px;">✕ Close</button>
+        </div>
+        <div id="slide-matrix-grid" class="slide-matrix-grid"></div>
+      </div>
+    </div>
+
+    <div id="a11y-backdrop"></div>
+    <aside id="a11y-drawer">
+      <div class="a11y-header">
+        <div style="display: flex; align-items: center; gap: 8px;"><span style="font-size: 1.2rem;">⚙️</span><h3 style="font-size: 1.05rem; color: #ffffff; margin: 0;">Accessibility &amp; Inclusion</h3></div>
+        <button id="close-a11y-drawer" class="drawer-close-btn" style="padding: 4px 10px;">✕</button>
+      </div>
+      <div class="a11y-body">
+        <div class="a11y-group">
+          <div class="a11y-label"><span>🔊 Web Speech Slide Narration</span></div>
+          <div style="display: flex; gap: 8px;">
+            <button id="a11y-speak-active-slide" class="btn btn-secondary" style="flex: 1; padding: 8px 12px; font-size: 0.86rem;">🔊 Read Slide Aloud</button>
+            <button id="a11y-stop-speech" class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.86rem;">⏹️ Stop</button>
+          </div>
+          <input type="range" id="a11y-speech-rate" min="0.75" max="1.5" step="0.05" value="1.0" class="a11y-slider" />
+        </div>
+        <div class="a11y-switch-row">
+          <div><div style="font-weight: 700; font-size: 0.88rem; color: #ffffff;">⚡ Bionic Fast-Scan</div></div>
+          <input type="checkbox" id="a11y-bionic-toggle" style="width: 20px; height: 20px; accent-color: var(--accent-cyan); cursor: pointer;" />
+        </div>
+        <div class="a11y-group">
+          <div class="a11y-label"><span>📖 Font Family</span></div>
+          <select id="a11y-font-select" class="a11y-select">
+            <option value="default">Inter (Default Crisp)</option>
+            <option value="opendyslexic">OpenDyslexic (Dyslexia Friendly)</option>
+            <option value="system">System UI (Clean Sans-Serif)</option>
+          </select>
+        </div>
+        <div class="a11y-group">
+          <div class="a11y-label"><span>🔠 Font Size</span><span id="a11y-font-size-val" style="font-family: var(--font-mono); color: var(--accent-cyan);">100%</span></div>
+          <input type="range" id="a11y-font-size" min="90" max="130" step="5" value="100" class="a11y-slider" />
+        </div>
+        <div class="a11y-group">
+          <div class="a11y-label"><span>↕️ Line Spacing</span><span id="a11y-line-height-val" style="font-family: var(--font-mono); color: var(--accent-cyan);">1.6</span></div>
+          <input type="range" id="a11y-line-height" min="1.4" max="2.0" step="0.1" value="1.6" class="a11y-slider" />
+        </div>
+        <div class="a11y-group">
+          <div class="a11y-label"><span>↔️ Letter Spacing</span><span id="a11y-letter-spacing-val" style="font-family: var(--font-mono); color: var(--accent-cyan);">0px</span></div>
+          <input type="range" id="a11y-letter-spacing" min="0" max="3" step="0.5" value="0" class="a11y-slider" />
+        </div>
+        <div class="a11y-group">
+          <div class="a11y-label"><span>🎨 Contrast &amp; Colorblind Themes</span></div>
+          <select id="a11y-theme-select" class="a11y-select">
+            <option value="default">Dark Engineering (Default)</option>
+            <option value="high-contrast-gold">High Contrast Black &amp; Gold</option>
+            <option value="clean-light">Clean Light Mode</option>
+            <option value="colorblind-safe">Colorblind-Safe Circuit Palette</option>
+          </select>
+        </div>
+        <button id="a11y-reset-prefs" class="btn btn-secondary" style="padding: 8px; font-size: 0.82rem; margin-top: 10px;">🔄 Reset to Default Theme</button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="../../shared/js/accessibility-engine.js"></script>
+  <script src="../../shared/js/presentation-engine.js"></script>
+  <script src="../../shared/js/self-check.js"></script>
+  <script src="../../shared/js/timer.js"></script>
+
+  <script>
+    let counterStages = 2;
+    let countVal = 0;
+    let autoTimer = null;
+
+    function setCounterStages(stages) {
+      counterStages = stages;
+      countVal = 0;
+      if (autoTimer) toggleAutoClock();
+
+      document.getElementById('mode-2-btn').classList.toggle('active', stages === 2);
+      document.getElementById('mode-4-btn').classList.toggle('active', stages === 4);
+      document.getElementById('wrap-led-3').classList.toggle('hidden-stage', stages === 2);
+      document.getElementById('wrap-led-2').classList.toggle('hidden-stage', stages === 2);
+      document.getElementById('seq-table-b').style.display = stages === 4 ? 'table' : 'none';
+      document.querySelectorAll('.stage4-only').forEach(r => {
+        r.style.display = stages === 4 ? 'table-row' : 'none';
+      });
+      document.getElementById('table-title').textContent = stages === 2 ? 'Count Sequence (0–3)' : 'Count Sequence (0–15)';
+      updateCounterUI(stages === 2
+        ? '2-Stage Mode active (counts <strong>00–11</strong>). Click <strong>Pulse Clock</strong> to step!'
+        : '4-Stage Mode active (counts <strong>0000–1111</strong>). Click <strong>Pulse Clock</strong> to step!');
+    }
+
+    function updateCounterUI(reason) {
+      const b3 = (countVal >> 3) & 1;
+      const b2 = (countVal >> 2) & 1;
+      const b1 = (countVal >> 1) & 1;
+      const b0 = countVal & 1;
+
+      document.getElementById('cnt-led-3').classList.toggle('on', counterStages === 4 && b3 === 1);
+      document.getElementById('cnt-led-2').classList.toggle('on', counterStages === 4 && b2 === 1);
+      document.getElementById('cnt-led-1').classList.toggle('on', b1 === 1);
+      document.getElementById('cnt-led-0').classList.toggle('on', b0 === 1);
+
+      document.getElementById('sim-dec').textContent = countVal;
+      document.getElementById('sim-bin').textContent = counterStages === 2 ? `${b1}${b0}` : `${b3}${b2}${b1}${b0}`;
+
+      for (let i = 0; i < 16; i++) {
+        const row = document.getElementById(`seq-row-${i}`);
+        if (row) row.classList.toggle('state-row-active', i === countVal);
+      }
+
+      if (reason) document.getElementById('sim-explain').innerHTML = reason;
+    }
+
+    function pulseCounter() {
+      const mod = counterStages === 2 ? 4 : 16;
+      const prev = countVal;
+      countVal = (countVal + 1) % mod;
+
+      const p0 = prev & 1;
+      const p1 = (prev >> 1) & 1;
+      const p2 = (prev >> 2) & 1;
+
+      let msg = `<strong>Pulse received!</strong> Count moved ${prev} &rarr; <strong>${countVal}</strong>. `;
+      if (countVal === 0) {
+        msg += `All active stages dropped 1 &rarr; 0, wrapping back to <strong>${counterStages === 2 ? '00' : '0000'}</strong>!`;
+      } else if (p0 === 0) {
+        msg += `Q0 rose 0 &rarr; 1, so higher stages held steady.`;
+      } else if (p1 === 0 || counterStages === 2) {
+        msg += `Q0 dropped 1 &rarr; 0, clocking FF1 so Q1 toggled 0 &rarr; 1.`;
+      } else if (p2 === 0) {
+        msg += `Q0 &amp; Q1 dropped 1 &rarr; 0, clocking FF2 so Q2 toggled 0 &rarr; 1.`;
+      } else {
+        msg += `Q0, Q1 &amp; Q2 all dropped 1 &rarr; 0, clocking FF3 so Q3 toggled 0 &rarr; 1!`;
+      }
+      updateCounterUI(msg);
+    }
+
+    function resetCounter() {
+      if (autoTimer) toggleAutoClock();
+      countVal = 0;
+      updateCounterUI(`Active-low <strong>CLR = 0</strong> pulsed! Reset to <strong>${counterStages === 2 ? '00' : '0000'}</strong>.`);
+    }
+
+    function toggleAutoClock() {
+      const btn = document.getElementById('btn-auto');
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        btn.textContent = '▶ Auto-Run';
+      } else {
+        btn.textContent = '⏸ Pause';
+        autoTimer = setInterval(pulseCounter, 1000);
+      }
+    }
+
+    function checkPrediction(btn, isCorrect, explanation) {
+      const container = btn.closest('.prediction-box') || btn.parentElement;
+      const allBtns = container.querySelectorAll('.pred-btn');
+      allBtns.forEach(b => b.classList.remove('correct', 'incorrect'));
+      btn.classList.add(isCorrect ? 'correct' : 'incorrect');
+      let fb = container.querySelector('.prediction-feedback');
+      if (!fb) {
+        fb = document.createElement('div');
+        fb.className = 'prediction-feedback';
+        fb.style.marginTop = '8px'; fb.style.padding = '8px 12px';
+        fb.style.borderRadius = '8px'; fb.style.fontSize = '0.82rem'; fb.style.lineHeight = '1.45';
+        container.appendChild(fb);
+      }
+      fb.style.display = 'block';
+      fb.style.background = isCorrect ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.15)';
+      fb.style.border = isCorrect ? '1px solid #10b981' : '1px solid #ef4444';
+      fb.style.color = isCorrect ? '#34d399' : '#fca5a5';
+      fb.innerHTML = `<strong>${isCorrect ? 'Spot on!' : 'Not quite.'}</strong> ${explanation}`;
+      if (window.renderMathInElement) {
+        renderMathInElement(fb, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setCounterStages(2);
+    });
+  </script>
+</body>
+
+</html>

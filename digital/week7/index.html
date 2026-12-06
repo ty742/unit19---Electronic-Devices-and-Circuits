@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 19: Electronic Devices &amp; Circuits — Digital Week 7: Shift Registers</title>
+  <meta name="description"
+    content="Unit 19 Learning Aim B Week 7: Shift Registers — Move the Data. Start with a 2-bit SIPO shift register (1 × 74LS74) and scale up to a 4-bit SIPO shift register (2 × 74LS74).">
+
+  <link rel="stylesheet" href="../../shared/css/presentation.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <style>
+    .hero-title {
+      font-size: 2.6rem; font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 30%, #38bdf8 75%, #10b981);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 8px; letter-spacing: -0.5px; line-height: 1.15;
+    }
+    .hero-subtitle { font-size: 1.15rem; font-weight: 600; color: #94a3b8; margin-bottom: 14px; }
+    .badge-bar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .badge-pill {
+      background: rgba(0, 151, 157, 0.2); border: 1px solid var(--accent-arduino);
+      color: var(--accent-cyan); font-size: 0.84rem; font-weight: 700;
+      padding: 5px 12px; border-radius: 20px;
+    }
+    .badge-pill.aim-b-pill { background: rgba(245, 158, 11, 0.2); border-color: #f59e0b; color: #fbbf24; }
+    .badge-pill.role-pill { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #7dd3fc; }
+    .badge-pill.poe-pill { background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #34d399; }
+
+    .video-responsive-wrapper {
+      position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;
+      border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.4);
+      background: #020617; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .video-responsive-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+
+    .prediction-box { background: rgba(30, 41, 59, 0.5); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
+    .prediction-options { display: flex; flex-direction: column; gap: 8px; }
+    .pred-btn {
+      background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-subtle);
+      color: var(--text-secondary); padding: 9px 14px; border-radius: 6px;
+      font-size: 0.86rem; text-align: left; cursor: pointer; transition: var(--transition-smooth);
+    }
+    .pred-btn:hover { background: rgba(56, 189, 248, 0.15); border-color: var(--accent-cyan); color: #ffffff; }
+    .pred-btn.correct { background: rgba(16, 185, 129, 0.2) !important; border-color: #10b981 !important; color: #34d399 !important; font-weight: 700; }
+    .pred-btn.incorrect { background: rgba(239, 68, 68, 0.2) !important; border-color: #ef4444 !important; color: #f87171 !important; }
+
+    .bit-slot {
+      width: 72px; height: 72px; border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #0f172a; border: 2px solid #334155; font-family: var(--font-mono);
+      transition: all 0.2s ease;
+    }
+    .bit-slot.one {
+      background: rgba(16, 185, 129, 0.22); border-color: #10b981;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app-container">
+    <div id="deck-viewport">
+
+      <header class="deck-header">
+        <div class="header-left">
+          <a href="../../index.html" class="nav-hub-link" title="Return to Course Homepage Hub">🏠 Course Hub</a>
+          <div class="brand-badge">
+            <span class="pill" style="background: rgba(245, 158, 11, 0.25); color: #fbbf24; border: 1px solid #f59e0b;">AIM B • WEEK 7</span>
+            <span>Digital Electronics</span>
+            <span style="color: var(--text-muted);">|</span>
+            <span id="header-slide-topic" style="color: var(--accent-cyan); font-weight: 600;">Shift Registers: Move the Data</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a href="https://www.futurlec.com/IC74LS00Series.shtml" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+            📑 IC Datasheets
+          </a>
+          <button class="btn btn-secondary" id="open-a11y-drawer" title="Accessibility &amp; Inclusion (Key: A)">⚙️ Accessibility</button>
+          <button class="btn btn-secondary" id="open-slide-matrix" title="View all slides overview (Key: M)">🗺️ Slide Map</button>
+        </div>
+      </header>
+
+      <main id="slides-wrapper">
+
+        <!-- SLIDE 1: WELCOME & BRIEFING -->
+        <section class="slide active" id="slide-1">
+          <div class="slide-body" style="justify-content: flex-start; align-items: flex-start;">
+            <div class="badge-bar">
+              <span class="badge-pill aim-b-pill">Learning Aim B: Digital Electronics • Week 7</span>
+              <span class="badge-pill role-pill">Role: Embedded Data Engineer</span>
+              <span class="badge-pill poe-pill">PoE Reference: B07 Shift Register Investigation</span>
+            </div>
+            <h1 class="hero-title">Shift Registers: “Move the Data”</h1>
+            <p class="hero-subtitle">
+              Start small with a <strong>2-stage SIPO shift register</strong> (1 × `74LS74` chip), then scale up to a <strong>4-stage SIPO shift register</strong> (2 × `74LS74` chips) to store and shift 4-bit data.
+            </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; margin-top: 10px;">
+              <div class="card" style="padding: 16px;">
+                <div class="card-title">🎯 What You Will Learn Today</div>
+                <ul style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.55; padding-left: 18px; margin: 0;">
+                  <li><strong>Serial vs. Parallel Data:</strong> Explain the trade-off between sending 1 bit at a time on 1 wire vs. all bits at once.</li>
+                  <li><strong>2-Stage Foundation:</strong> See how one `74LS74` chip shifts 2 bits (`Q0 → Q1`) on a shared clock.</li>
+                  <li><strong>Scale Up to 4-Bit SIPO:</strong> Chain a second `74LS74` chip to build a 4-bit Serial-In, Parallel-Out register.</li>
+                  <li><strong>Data Movement Challenge:</strong> Load a target bit pattern (`1011`) and verify it on LEDs!</li>
+                </ul>
+              </div>
+              <div class="card" style="padding: 16px; border-left: 4px solid #f59e0b;">
+                <div class="card-title" style="color: #fbbf24;">📋 Your Workplace Task</div>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 10px;">
+                  “A digital system needs to temporarily store and transfer a 4-bit sequence over a single data wire! Your job is to load a known bit pattern into a shift register, predict the stored states after each clock pulse, simulate it, and verify it on your breadboard.”
+                </p>
+                <div style="background: #0f172a; border-radius: 6px; padding: 8px 12px; font-size: 0.8rem; color: #38bdf8;">
+                  📅 <strong>Session Date:</strong> 14 Dec 2026 &bull; <strong>Workflow:</strong> Predict &rarr; Simulate &rarr; Build &rarr; Verify
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 2: ENGINEERING TOOLBOX -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-tag">START OF LESSON &bull; CUMULATIVE RETRIEVAL</div>
+            <h2 class="slide-title">Engineering Toolbox: Quick Recall</h2>
+            <div class="slide-subtitle">Check your recall of D flip-flops and binary counters from Weeks 5 and 6.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%;">
+              <div class="card">
+                <div class="card-title">⏱️ Retrieval 1: D Flip-Flop Snapshot (Week 5)</div>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px;">
+                  On a rising-edge `74LS74` D flip-flop, what happens to $Q$ when `CLK ↑` arrives while $D = 1$?
+                </p>
+                <div class="prediction-box" style="margin-top: 0;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Spot on! On the rising clock edge (↑), Q copies D, so Q becomes 1.')">$Q$ copies $D$ and becomes $1$</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'D=1 sets Q to 1, it does not toggle.')">$Q$ always toggles</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Q only holds when there is NO clock edge.')">$Q$ ignores $D$ on the clock edge</button>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title">🔢 Retrieval 2: Ripple Counter vs. Shift Register (Week 6)</div>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px;">
+                  In last week’s ripple counter, each flip-flop was clocked by the previous $Q$ output. In a <strong>shift register</strong>, how are the clocks wired?
+                </p>
+                <div class="prediction-options" style="margin-top: 0;">
+                  <button class="pred-btn" onclick="checkPrediction(this, true, 'Correct! All flip-flops in a shift register share the SAME common clock pulse so every bit shifts one step together!')">All flip-flops share one common `CLK` line</button>
+                  <button class="pred-btn" onclick="checkPrediction(this, false, 'Connecting Q to the next CLK makes a ripple counter, not a synchronous shift register.')">Each $Q$ connects to the next `CLK`</button>
+                  <button class="pred-btn" onclick="checkPrediction(this, false, 'Shift registers require a clock signal to shift bits.')">Shift registers have no clock input</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 3: VIDEO MASTERCLASS -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-tag">CONCEPT HOOK &bull; PLAYLIST VIDEO (EP 060)</div>
+            <h2 class="slide-title">Video Masterclass: D Flip-Flop Timing &amp; Divide-by-Two</h2>
+            <div class="slide-subtitle">Watch how D flip-flops (`74LS74`) respond to clock edges before chaining them into 2-stage and 4-stage SIPO shift registers.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; width: 100%; align-items: start;">
+              <div>
+                <div class="video-responsive-wrapper">
+                  <iframe src="https://www.youtube-nocookie.com/embed/lxNmz_iEAX0?list=PLxfrSxK7P38X7XfG4X8Y9cdOURvC7ObMF&rel=0"
+                          title="Ep 060: D Flip-Flop Divide-by-Two Circuit (Intermation)"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowfullscreen></iframe>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; flex-wrap: wrap; gap: 6px;">
+                  <span style="font-size: 0.78rem; color: #94a3b8;">Source: Intermation Playlist (Ep 060)</span>
+                  <a href="https://www.youtube.com/watch?v=lxNmz_iEAX0&list=PLxfrSxK7P38X7XfG4X8Y9cdOURvC7ObMF" target="_blank" rel="noopener noreferrer" style="font-size: 0.78rem; color: #38bdf8; text-decoration: none;">↗ Open Video in New Tab</a>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="card" style="padding: 14px; border-top: 3px solid #38bdf8;">
+                  <div style="font-weight: 800; font-size: 0.92rem; color: #38bdf8; margin-bottom: 4px;">1. Bucket Brigade for Bits</div>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+                    Think of a shift register like a line of 4 people passing buckets: on every clock beat, everyone passes their bit to the person on their right!
+                  </p>
+                </div>
+                <div class="card" style="padding: 14px; border-top: 3px solid #10b981;">
+                  <div style="font-weight: 800; font-size: 0.92rem; color: #34d399; margin-bottom: 4px;">2. Serial-In, Parallel-Out (SIPO)</div>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+                    You feed bits in 1 at a time on a single wire (`Data In`), and after 4 clocks you can read all 4 bits at once on $Q_0, Q_1, Q_2, Q_3$!
+                  </p>
+                </div>
+                <div class="card" style="padding: 14px; border-top: 3px solid #f59e0b;">
+                  <div style="font-weight: 800; font-size: 0.92rem; color: #fbbf24; margin-bottom: 4px;">3. Used Everywhere</div>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+                    Microcontrollers use shift registers (`74HC595` / `74LS164`) to drive 16+ LEDs using just 2 or 3 Arduino pins!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 4: SERIAL VS PARALLEL DATA TRANSFER -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-tag">PART 1 &bull; DATA TRANSFER CONCEPTS</div>
+            <h2 class="slide-title">Serial vs. Parallel Data Transfer</h2>
+            <div class="slide-subtitle">Why do engineers convert between serial (1 wire) and parallel (many wires)?</div>
+          </div>
+          <div class="slide-body">
+            <div style="width: 100%; margin-bottom: 12px;">
+              <img src="images/serial-vs-parallel.svg" alt="Serial vs Parallel Data Transfer" style="width: 100%; max-height: 225px; object-fit: contain; border-radius: 10px; border: 1px solid #334155; background: #0b1120;">
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%;">
+              <div class="card" style="padding: 10px 12px; border-top: 3px solid #38bdf8;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.84rem;">SISO</div>
+                <div style="font-size: 0.76rem; color: var(--text-secondary);"><strong>Serial-In, Serial-Out:</strong> Used for pure time delay or memory queues.</div>
+              </div>
+              <div class="card" style="padding: 10px 12px; border-top: 3px solid #10b981; background: rgba(16,185,129,0.08);">
+                <div style="font-weight: 800; color: #34d399; font-size: 0.84rem;">SIPO (Today’s Focus!)</div>
+                <div style="font-size: 0.76rem; color: #cbd5e1;"><strong>Serial-In, Parallel-Out:</strong> Load 1 bit at a time, read all 4 LEDs together.</div>
+              </div>
+              <div class="card" style="padding: 10px 12px; border-top: 3px solid #f59e0b;">
+                <div style="font-weight: 800; color: #fbbf24; font-size: 0.84rem;">PISO</div>
+                <div style="font-size: 0.76rem; color: var(--text-secondary);"><strong>Parallel-In, Serial-Out:</strong> Read 8 switches, send over 1 wire.</div>
+              </div>
+              <div class="card" style="padding: 10px 12px; border-top: 3px solid #a855f7;">
+                <div style="font-weight: 800; color: #c084fc; font-size: 0.84rem;">PIPO</div>
+                <div style="font-size: 0.76rem; color: var(--text-secondary);"><strong>Parallel-In, Parallel-Out:</strong> Fast multi-bit storage latch.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 5: START SMALL — 2-BIT SIPO SHIFT REGISTER -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-tag">STEP 1 &bull; 2-STAGE SIPO (1 × 74LS74)</div>
+            <h2 class="slide-title">Start Small: 2-Bit SIPO Shift Register</h2>
+            <div class="slide-subtitle">One `74LS74` chip has 2 D flip-flops. Wire $Q_0 \to D_1$ and share one `CLK ↑` line to shift 2 bits!</div>
+          </div>
+          <div class="slide-body">
+            <div style="width: 100%; margin-bottom: 10px;">
+              <img src="images/two-stage-sipo.svg" alt="2-Bit SIPO Shift Register with one 74LS74" style="width: 100%; max-height: 215px; object-fit: contain; border-radius: 10px; border: 1px solid #334155; background: #0b1120;">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%;">
+              <div class="card" style="padding: 12px 14px; border-left: 4px solid #10b981;">
+                <div style="font-weight: 800; color: #34d399; font-size: 0.86rem; margin-bottom: 4px;">🧪 Worked Example 1: Shifting 2 Bits (`10`)</div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45;">
+                  Start cleared (`00`). Set `Data In` = <strong>1</strong> for Pulse 1, then <strong>0</strong> for Pulse 2:<br>
+                  &bull; <strong>Pulse 1 (`Data In = 1`):</strong> $Q_0$ catches `1`, $Q_1$ gets old $Q_0$ (`0`) &rarr; <strong>`10`</strong><br>
+                  &bull; <strong>Pulse 2 (`Data In = 0`):</strong> $Q_0$ catches `0`, old `1` shifts to $Q_1$ &rarr; <strong>`01`</strong><br>
+                  &bull; In just 2 clock pulses, 1 bit moved all the way across!
+                </div>
+              </div>
+              <div class="card" style="padding: 12px 14px; border-left: 4px solid #38bdf8;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.86rem; margin-bottom: 6px;">✍️ Your Turn — Predict the 2-Bit Shift</div>
+                <div class="self-check-card" data-expected="10" data-type="exact" data-hint="The new Data In (1) enters Q0, and old Q0 (0) shifts right into Q1. Result: 10!" style="background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 7px 10px;">
+                  <div style="font-size: 0.76rem; color: #cbd5e1; margin-bottom: 4px;">2-bit register holds $Q_0\,Q_1 =$ `01`. Set `Data In` = `1` and apply 1 clock pulse. New state = ?</div>
+                  <div style="display: flex; gap: 6px;">
+                    <input type="text" class="self-check-input" placeholder="e.g. 10" style="width: 100%; padding: 4px 8px; font-size: 0.8rem;">
+                    <button class="self-check-btn btn btn-primary" style="padding: 4px 10px; font-size: 0.74rem;">Check</button>
+                  </div>
+                  <div class="self-check-feedback" style="font-size: 0.72rem; margin-top: 4px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 6: SCALE UP — 4-BIT SIPO SHIFT REGISTER -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-tag">STEP 2 &bull; SCALING UP TO 4 STAGES (2 × 74LS74)</div>
+            <h2 class="slide-title">Scale Up! 4-Bit SIPO Shift Register (`1011`)</h2>
+            <div class="slide-subtitle">Chain a second `74LS74` chip ($Q_1 \to D_2$, $Q_2 \to D_3$) on the same clock. Now 4 pulses load 4 bits!</div>
+          </div>
+          <div class="slide-body">
+            <div style="width: 100%; margin-bottom: 8px;">
+              <img src="images/sipo-shift-register.svg" alt="4-Bit SIPO Shift Register with two 74LS74 ICs" style="width: 100%; max-height: 175px; object-fit: contain; border-radius: 10px; border: 1px solid #334155; background: #0b1120;">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; align-items: start;">
+              <div class="card" style="padding: 10px 14px; border-left: 4px solid #f59e0b;">
+                <div style="font-weight: 800; color: #fbbf24; font-size: 0.84rem; margin-bottom: 4px;">🧪 Worked Example 2: Loading `1011` (Feed Reverse!)</div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.75rem; font-family: var(--font-mono); text-align: center;">
+                  <thead>
+                    <tr style="border-bottom: 2px solid #334155; color: #94a3b8;">
+                      <th>Clock</th><th>Data In</th><th>$Q_0$</th><th>$Q_1$</th><th>$Q_2$</th><th>$Q_3$</th>
+                    </tr>
+                  </thead>
+                  <tbody style="color: #cbd5e1;">
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>Start</td><td>—</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>Pulse 1</td><td style="color:#38bdf8;">1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>Pulse 2</td><td style="color:#38bdf8;">1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+                    <tr style="border-bottom: 1px solid rgba(51,65,85,0.4);"><td>Pulse 3</td><td style="color:#38bdf8;">0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+                    <tr style="background: rgba(16,185,129,0.14); font-weight:800; color:#34d399;"><td>Pulse 4</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="card" style="padding: 10px 14px; border-left: 4px solid #38bdf8;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.84rem; margin-bottom: 6px;">✍️ Your Turn — Load Pattern `1101`</div>
+                <div class="self-check-card" data-expected="1" data-type="exact" data-hint="The last bit (Q3=1) must be fed in FIRST so it has 4 pulses to reach Q3!" style="background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;">
+                  <div style="font-size: 0.76rem; color: #cbd5e1; margin-bottom: 4px;">1. To finish with $Q_0\,Q_1\,Q_2\,Q_3 = 1101$, what bit must `Data In` be on <strong>Pulse 1</strong>?</div>
+                  <div style="display: flex; gap: 6px;">
+                    <input type="text" class="self-check-input" placeholder="0 or 1" style="width: 100%; padding: 4px 8px; font-size: 0.8rem;">
+                    <button class="self-check-btn btn btn-primary" style="padding: 4px 10px; font-size: 0.74rem;">Check</button>
+                  </div>
+                  <div class="self-check-feedback" style="font-size: 0.72rem; margin-top: 3px;"></div>
+                </div>
+                <div class="self-check-card" data-expected="0" data-type="exact" data-hint="Reading 1101 backwards: Pulse 1 = 1 (reaches Q3), Pulse 2 = 0 (reaches Q2)." style="background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px;">
+                  <div style="font-size: 0.76rem; color: #cbd5e1; margin-bottom: 4px;">2. What bit must `Data In` be on <strong>Pulse 2</strong> (so it ends up in $Q_2$)?</div>
+                  <div style="display: flex; gap: 6px;">
+                    <input type="text" class="self-check-input" placeholder="0 or 1" style="width: 100%; padding: 4px 8px; font-size: 0.8rem;">
+                    <button class="self-check-btn btn btn-primary" style="padding: 4px 10px; font-size: 0.74rem;">Check</button>
+                  </div>
+                  <div class="self-check-feedback" style="font-size: 0.72rem; margin-top: 3px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 7: INTERACTIVE SIPO SHIFT REGISTER SIMULATOR (2-STAGE & 4-STAGE) -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-tag">INTERACTIVE LAB &bull; LIVE SHIFT REGISTER</div>
+            <h2 class="slide-title">Interactive SIPO Lab: 2-Stage vs. 4-Stage</h2>
+            <div class="slide-subtitle">Start in <strong>2-Stage Mode (`Q0, Q1`)</strong>, then switch to <strong>4-Stage Mode (`Q0–Q3`)</strong> to see it scale up!</div>
+          </div>
+          <div class="slide-body">
+            <div class="card" style="padding: 20px; width: 100%; max-width: 860px; margin: 0 auto;">
+              <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 14px;">
+                <button id="sr-mode-2" class="btn btn-primary" onclick="setShiftStages(2)" style="padding: 6px 14px; font-size: 0.82rem;">2-Stage (2-Bit)</button>
+                <button id="sr-mode-4" class="btn btn-secondary" onclick="setShiftStages(4)" style="padding: 6px 14px; font-size: 0.82rem;">4-Stage (4-Bit)</button>
+              </div>
+              <div style="display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 18px;">
+                <button id="sr-data-btn" class="btn btn-secondary" onclick="toggleShiftData()" style="padding: 10px 16px; font-family: var(--font-mono); font-size: 0.95rem; font-weight: 800; border-color: #38bdf8; color: #38bdf8;">
+                  Data In: 1
+                </button>
+                <span style="font-size: 1.4rem; color: #38bdf8;">&rarr;</span>
+                <div class="bit-slot" id="sr-q0"><span style="font-size:0.7rem;color:#94a3b8;">Q0</span><span class="sr-val" style="font-size:1.6rem;font-weight:800;">0</span></div>
+                <span style="font-size: 1.4rem; color: #64748b;">&rarr;</span>
+                <div class="bit-slot" id="sr-q1"><span style="font-size:0.7rem;color:#94a3b8;">Q1</span><span class="sr-val" style="font-size:1.6rem;font-weight:800;">0</span></div>
+                <span class="sr-stage4" style="font-size: 1.4rem; color: #64748b; display: none;">&rarr;</span>
+                <div class="bit-slot sr-stage4" id="sr-q2" style="display: none;"><span style="font-size:0.7rem;color:#94a3b8;">Q2</span><span class="sr-val" style="font-size:1.6rem;font-weight:800;">0</span></div>
+                <span class="sr-stage4" style="font-size: 1.4rem; color: #64748b; display: none;">&rarr;</span>
+                <div class="bit-slot sr-stage4" id="sr-q3" style="display: none;"><span style="font-size:0.7rem;color:#94a3b8;">Q3</span><span class="sr-val" style="font-size:1.6rem;font-weight:800;">0</span></div>
+              </div>
+
+              <div style="display: flex; justify-content: center; gap: 12px; margin-bottom: 14px;">
+                <button class="btn btn-primary" onclick="pulseShift()" style="padding: 10px 20px; font-size: 0.92rem;">⚡ Shift Right (CLK &uarr;)</button>
+                <button class="btn btn-secondary" onclick="clearShift()" style="padding: 10px 16px; font-size: 0.92rem;">🧹 Clear All</button>
+              </div>
+
+              <div id="sr-log" style="background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px 14px; font-family: var(--font-mono); font-size: 0.82rem; color: #34d399; text-align: center;">
+                2-Stage Stored Pattern: 00 (Pulses: 0)
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 8: HARDWARE SELECTION & DATASHEETS -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-tag">HARDWARE SELECTION &bull; 74LS74 PINOUTS</div>
+            <h2 class="slide-title">Building with Two `74LS74` ICs</h2>
+            <div class="slide-subtitle">Each `74LS74` holds 2 D flip-flops — so 2 chips give you a full 4-bit shift register!</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; align-items: start;">
+              <div class="card" style="padding: 16px; border-left: 4px solid #38bdf8;">
+                <div class="card-title" style="color: #38bdf8;">🔌 `74LS74` Wiring Checklist</div>
+                <ul style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6; padding-left: 18px; margin: 0;">
+                  <li><strong>Power Rails:</strong> Pin 14 = $+5\,\text{V}$, Pin 7 = $0\,\text{V}$ GND on both chips.</li>
+                  <li><strong>Disable $\overline{\text{PRE}}$ &amp; $\overline{\text{CLR}}$:</strong> Tie all Preset and Clear pins to $+5\,\text{V}$ (or wire $\overline{\text{CLR}}$ to a Reset button).</li>
+                  <li><strong>Common Clock:</strong> Connect all 4 `CLK` pins together to one debounced pulse button or $1\,\text{Hz}$ clock!</li>
+                  <li><strong>Data Chain:</strong> `Data In` &rarr; $D_0$, then $Q_0 \to D_1$, $Q_1 \to D_2$, $Q_2 \to D_3$.</li>
+                </ul>
+              </div>
+              <div class="card" style="padding: 16px; border-left: 4px solid #f59e0b;">
+                <div class="card-title" style="color: #fbbf24;">📑 Check `74LS74` Pin Numbers</div>
+                <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px;">
+                  Open the Futurlec 74LS datasheet catalog to verify the exact pin numbers for `74LS74` (Dual D Flip-Flop) or `74LS164` (8-bit SIPO Shift Register IC).
+                </p>
+                <a href="https://www.futurlec.com/IC74LS00Series.shtml" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="font-size: 0.84rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                  🌐 Open Futurlec 74LS Series Datasheets &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 9: TINKERCAD / MULTISIM SIMULATION -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-tag">VIRTUAL PROTOTYPING &bull; PREDICT &rarr; SIMULATE</div>
+            <h2 class="slide-title">Tinkercad / Multisim Simulation: Shift Register</h2>
+            <div class="slide-subtitle">Simulate loading your team’s target bit pattern before building on the breadboard.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%;">
+              <div class="card" style="padding: 16px;">
+                <div class="card-title">💻 Simulator Steps</div>
+                <ol style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6; padding-left: 20px; margin: 0;">
+                  <li>Place 4 D flip-flops (two `74LS74` chips) and tie unused $\overline{\text{PRE}}$ / $\overline{\text{CLR}}$ pins to $+5\,\text{V}$.</li>
+                  <li>Connect one SPDT switch to `Data In` ($D_0$) and a second switch (or $1\,\text{Hz}$ clock) to all 4 `CLK` pins.</li>
+                  <li>Wire $Q_0 \to D_1$, $Q_1 \to D_2$, $Q_2 \to D_3$, and attach 4 LEDs to $Q_0, Q_1, Q_2, Q_3$.</li>
+                  <li>Predict the 4 LEDs after each clock pulse, then test loading `1011` and `1101`!</li>
+                </ol>
+              </div>
+              <div class="card" style="padding: 16px; border-top: 3px solid #10b981;">
+                <div class="card-title" style="color: #34d399;">📸 Evidence to Save for Your Portfolio (PoE B07)</div>
+                <ul style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6; padding-left: 18px; margin: 0;">
+                  <li>Prediction table showing bit positions after Clocks 1–4.</li>
+                  <li>Circuit schematic &amp; simulation screenshot.</li>
+                  <li>Physical breadboard photographs showing shifted LED states.</li>
+                  <li>Short explanation of how serial data becomes parallel outputs.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 10: PHYSICAL BREADBOARD BUILD -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-tag">PRACTICAL HARDWARE BUILD &bull; BENCH ASSEMBLY</div>
+            <h2 class="slide-title">Physical Breadboard Build</h2>
+            <div class="slide-subtitle">Assemble your 4-bit SIPO shift register on the breadboard and verify bit movement across 4 clock pulses.</div>
+          </div>
+          <div class="slide-body" style="align-items: center; text-align: center; max-width: 860px; margin: 0 auto;">
+            <div class="card" style="padding: 24px; width: 100%; border: 1px solid rgba(56, 189, 248, 0.4); background: rgba(15, 23, 42, 0.85);">
+              <div style="font-size: 2.2rem; margin-bottom: 10px;">🔌</div>
+              <h3 style="font-size: 1.4rem; color: #ffffff; margin-bottom: 12px; font-weight: 800;">
+                Assemble your 4-bit shift register on the breadboard.
+              </h3>
+              <p style="font-size: 1rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px;">
+                Wire two <strong>`74LS74`</strong> ICs ($Q_0 \to D_1 \to Q_1 \to D_2 \to Q_2 \to D_3$) sharing one common clock line, with 4 LEDs showing $Q_0, Q_1, Q_2, Q_3$.
+              </p>
+              <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; font-size: 0.86rem; color: #94a3b8;">
+                <span style="background: #0f172a; border: 1px solid #334155; padding: 6px 14px; border-radius: 6px;">2x <code>74LS74</code> (Pin 14 = +5V, Pin 7 = GND)</span>
+                <span style="background: #0f172a; border: 1px solid #334155; padding: 6px 14px; border-radius: 6px;">4x $330\,\Omega$ + 4x LEDs</span>
+                <span style="background: #0f172a; border: 1px solid #334155; padding: 6px 14px; border-radius: 6px;">Common Clock + Data Switch</span>
+              </div>
+              <div style="background: rgba(56, 189, 248, 0.1); border: 1px dashed #38bdf8; border-radius: 8px; padding: 10px 16px; font-size: 0.84rem; color: #cbd5e1; text-align: left;">
+                <strong style="color: #38bdf8;">⚡ Practical Step:</strong> Clear all outputs to `0000`, load a `1`, and watch the glowing LED step across $Q_0 \to Q_1 \to Q_2 \to Q_3$ with each clock pulse!
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 11: FAULT-FINDING & DIAGNOSTICS -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-tag">BENCH DIAGNOSTICS &bull; TROUBLESHOOTING</div>
+            <h2 class="slide-title">Shift Register Fault-Finding Tips</h2>
+            <div class="slide-subtitle">If bits aren’t shifting cleanly from $Q_0$ to $Q_3$, check these common bench issues!</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%;">
+              <div class="card" style="padding: 14px; border-top: 3px solid #ef4444;">
+                <div style="font-weight: 700; color: #f87171; font-size: 0.9rem; margin-bottom: 6px;">⚡ 1. All LEDs Stuck at `0` or `1`?</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                  Check that $\overline{\text{PRE}}$ and $\overline{\text{CLR}}$ on <em>every</em> flip-flop are tied to $+5\,\text{V}$. If one is grounded or floating low, that stage is frozen!
+                </p>
+              </div>
+              <div class="card" style="padding: 14px; border-top: 3px solid #f59e0b;">
+                <div style="font-weight: 700; color: #fbbf24; font-size: 0.9rem; margin-bottom: 6px;">⏱️ 2. Bits Shift Multiple Places at Once?</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                  A noisy mechanical push-button bounces multiple times per press! Use a clean debounced clock or a $0.5\,\text{Hz}$ function generator pulse.
+                </p>
+              </div>
+              <div class="card" style="padding: 14px; border-top: 3px solid #38bdf8;">
+                <div style="font-weight: 700; color: #38bdf8; font-size: 0.9rem; margin-bottom: 6px;">🔗 3. Bit Stops at $Q_1$?</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                  Check the jumper wire between $Q_1$ (Chip 1) and $D_2$ (Chip 2), and confirm Chip 2's `CLK` pin actually receives the shared clock signal.
+                </p>
+              </div>
+              <div class="card" style="padding: 14px; border-top: 3px solid #10b981;">
+                <div style="font-weight: 700; color: #34d399; font-size: 0.9rem; margin-bottom: 6px;">🔌 4. Verify Power on Both ICs</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                  Measure $+5\,\text{V}$ across Pin 14 and Pin 7 on <em>both</em> `74LS74` chips with your multimeter.
+                </p>
+              </div>
+              <div class="card" style="padding: 14px; border-top: 3px solid #a855f7;">
+                <div style="font-weight: 700; color: #c084fc; font-size: 0.9rem; margin-bottom: 6px;">🚫 5. No Floating `Data In`</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                  Never unplug `Data In` to represent `0` — a floating TTL input drifts HIGH (`1`)! Connect it directly to $0\,\text{V}$ GND.
+                </p>
+              </div>
+              <div class="card" style="padding: 14px; border-top: 3px solid #06b6d4;">
+                <div style="font-weight: 700; color: #22d3ee; font-size: 0.9rem; margin-bottom: 6px;">💡 6. LED Orientation</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                  Arrange LEDs left-to-right ($Q_0, Q_1, Q_2, Q_3$) so you can physically watch the bit travel smoothly from left to right.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 12: ENGINEER EXIT TICKET -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-tag">END OF LESSON &bull; FORMATIVE CHECK</div>
+            <h2 class="slide-title">Engineer Exit Ticket: Week 7</h2>
+            <div class="slide-subtitle">Check your understanding of shift registers and serial/parallel data transfer.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%;">
+              <div class="card">
+                <div class="card-title">1. Today’s Learning: Bit Movement</div>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 10px;">
+                  A 4-bit SIPO shift register holds `1000`. If `Data In = 0`, what does it hold after 2 clock pulses?
+                </p>
+                <div class="prediction-box" style="margin-top: 0;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Spot on! Pulse 1 shifts it to 0100; Pulse 2 shifts it to 0010.')">`0010`</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, '0100 is after 1 clock pulse.')">`0100`</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, '0001 is after 3 clock pulses.')">`0001`</button>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title">2. Serial vs. Parallel</div>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 10px;">
+                  Why do long cables (like USB) use <strong>serial</strong> transfer instead of parallel transfer?
+                </p>
+                <div class="prediction-box" style="margin-top: 0;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Correct! Serial uses far fewer wires, reducing cost, bulk, and signal skew.')">Fewer wires needed (lower cost &amp; simpler cables)</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Parallel is actually faster per clock cycle, but needs many wires.')">Serial sends 8 bits per wire at the exact same instant</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Serial still uses a clock or timing reference.')">Serial never needs timing or clocks</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card" style="margin-top: 14px; width: 100%; border: 1px solid rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08); padding: 12px 16px;">
+              <div style="font-weight: 800; color: #34d399; font-size: 0.95rem;">📁 Portfolio of Evidence B07: Shift Register Investigation</div>
+              <p style="font-size: 0.82rem; color: var(--text-secondary); margin: 2px 0 0 0;">
+                Keep your prediction table, schematic, simulation screenshot, breadboard photos, and explanation of serial-to-parallel data movement in your engineering portfolio.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 13: PRACTICE QUESTIONS -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-tag">INDEPENDENT PRACTICE &bull; SHIFT REGISTERS</div>
+            <h2 class="slide-title">Practice Questions: Moving Data</h2>
+            <div class="slide-subtitle">Test yourself on SIPO/PISO modes, bit shifting, and clock pulses.</div>
+          </div>
+          <div class="slide-body">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%;">
+              <div class="card" style="padding: 12px;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.85rem; margin-bottom: 4px;">Q1. Clock Count</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 8px 0;">How many clock pulses are needed to serially load 4 new bits into a 4-bit SIPO register?</p>
+                <div class="prediction-box" style="margin-top: 0; padding: 8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, '1 bit enters per clock pulse, so 4 bits take 4 clock pulses!')">4 clock pulses</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, '1 clock pulse only loads 1 bit.')">1 clock pulse</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, '8 pulses are for an 8-bit register.')">8 clock pulses</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 12px;">
+                <div style="font-weight: 800; color: #38bdf8; font-size: 0.85rem; margin-bottom: 4px;">Q2. Shift Prediction</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 8px 0;">Register holds `0101`. If `Data In = 1`, what is the state after 1 clock pulse?</p>
+                <div class="prediction-box" style="margin-top: 0; padding: 8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'New 1 enters Q0, and 010 shifts right into Q1..Q3: 1010!')">`1010`</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'The rightmost 1 shifts out, and the new 1 enters on the left (Q0).')">`0101`</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, '1011 would mean Data In was 1 and Q3 was preserved.')">`1011`</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 12px;">
+                <div style="font-weight: 800; color: #34d399; font-size: 0.85rem; margin-bottom: 4px;">Q3. Register Type</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 8px 0;">Which shift register loads bits on 1 wire and outputs all 4 bits on 4 LEDs at once?</p>
+                <div class="prediction-box" style="margin-top: 0; padding: 8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Serial-In, Parallel-Out (SIPO)!')">SIPO</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'PISO takes parallel in and sends serial out.')">PISO</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'SISO only has 1 serial output.')">SISO</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 12px;">
+                <div style="font-weight: 800; color: #fbbf24; font-size: 0.85rem; margin-bottom: 4px;">Q4. IC Choice</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 8px 0;">How many `74LS74` chips are required to build a 4-bit shift register?</p>
+                <div class="prediction-box" style="margin-top: 0; padding: 8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Each 74LS74 contains 2 D flip-flops, so 2 chips give 4 flip-flops.')">2 chips (2 flip-flops each)</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, '1 chip only has 2 D flip-flops.')">1 chip</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, '4 chips would give 8 flip-flops.')">4 chips</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 12px;">
+                <div style="font-weight: 800; color: #c084fc; font-size: 0.85rem; margin-bottom: 4px;">Q5. Data Wiring</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 8px 0;">In a shift register built from D flip-flops, what connects to input $D_2$?</p>
+                <div class="prediction-box" style="margin-top: 0; padding: 8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'Each stage feeds its Q output into the next stage’s D input: Q1 → D2.')">$Q_1$ output</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'Q2 is the output of stage 2 itself.')">$Q_2$ output</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'CLK connects to the clock pins, not D2.')">The `CLK` signal</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 12px;">
+                <div style="font-weight: 800; color: #f87171; font-size: 0.85rem; margin-bottom: 4px;">Q6. Clearing Data</div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 8px 0;">If you pulse active-low $\overline{\text{CLR}}$ to `0V` on all 4 flip-flops, what happens?</p>
+                <div class="prediction-box" style="margin-top: 0; padding: 8px;">
+                  <div class="prediction-options">
+                    <button class="pred-btn" onclick="checkPrediction(this, true, 'All 4 outputs immediately clear to 0000!')">All outputs immediately reset to `0000`</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'CLR clears to 0000; PRE sets to 1111.')">All outputs set to `1111`</button>
+                    <button class="pred-btn" onclick="checkPrediction(this, false, 'CLR is asynchronous and acts immediately.')">Nothing happens until 4 clocks</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <footer class="deck-footer">
+        <div class="nav-controls">
+          <button class="nav-btn" id="prev-slide" title="Previous Slide (Left Arrow)">◀</button>
+          <button class="nav-btn" id="next-slide" title="Next Slide (Right Arrow)">▶</button>
+          <span class="slide-counter" id="slide-counter">1 / 13</span>
+        </div>
+        <div class="progress-bar-container"><div class="progress-bar-fill" id="progress-bar-fill"></div></div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <span style="font-size: 0.8rem; color: var(--text-muted);">Digital Electronics • Level 3 Engineering</span>
+        </div>
+      </footer>
+    </div>
+
+    <div id="slide-matrix-modal" class="modal-overlay">
+      <div class="slide-matrix-card">
+        <div class="slide-matrix-header">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 1.25rem;">🗺️</span>
+            <div>
+              <h3 style="font-size: 1.1rem; color: #ffffff; margin: 0;">Session Slide Matrix</h3>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">Click any slide card to jump directly (or press 'M')</p>
+            </div>
+          </div>
+          <button id="close-slide-matrix" class="drawer-close-btn" style="padding: 6px 12px;">✕ Close</button>
+        </div>
+        <div id="slide-matrix-grid" class="slide-matrix-grid"></div>
+      </div>
+    </div>
+
+    <div id="a11y-backdrop"></div>
+    <aside id="a11y-drawer">
+      <div class="a11y-header">
+        <div style="display: flex; align-items: center; gap: 8px;"><span style="font-size: 1.2rem;">⚙️</span><h3 style="font-size: 1.05rem; color: #ffffff; margin: 0;">Accessibility &amp; Inclusion</h3></div>
+        <button id="close-a11y-drawer" class="drawer-close-btn" style="padding: 4px 10px;">✕</button>
+      </div>
+      <div class="a11y-body">
+        <div class="a11y-group">
+          <div class="a11y-label"><span>🔊 Web Speech Slide Narration</span></div>
+          <div style="display: flex; gap: 8px;">
+            <button id="a11y-speak-active-slide" class="btn btn-secondary" style="flex: 1; padding: 8px 12px; font-size: 0.86rem;">🔊 Read Slide Aloud</button>
+            <button id="a11y-stop-speech" class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.86rem;">⏹️ Stop</button>
+          </div>
+          <input type="range" id="a11y-speech-rate" min="0.75" max="1.5" step="0.05" value="1.0" class="a11y-slider" />
+        </div>
+        <div class="a11y-switch-row">
+          <div><div style="font-weight: 700; font-size: 0.88rem; color: #ffffff;">⚡ Bionic Fast-Scan</div></div>
+          <input type="checkbox" id="a11y-bionic-toggle" style="width: 20px; height: 20px; accent-color: var(--accent-cyan); cursor: pointer;" />
+        </div>
+        <div class="a11y-group">
+          <div class="a11y-label"><span>📖 Font Family</span></div>
+          <select id="a11y-font-select" class="a11y-select">
+            <option value="default">Inter (Default Crisp)</option>
+            <option value="opendyslexic">OpenDyslexic (Dyslexia Friendly)</option>
+            <option value="system">System UI (Clean Sans-Serif)</option>
+          </select>
+        </div>
+        <div class="a11y-group">
+          <div class="a11y-label"><span>🔠 Font Size</span><span id="a11y-font-size-val" style="font-family: var(--font-mono); color: var(--accent-cyan);">100%</span></div>
+          <input type="range" id="a11y-font-size" min="90" max="130" step="5" value="100" class="a11y-slider" />
+        </div>
+        <div class="a11y-group">
+          <div class="a11y-label"><span>↕️ Line Spacing</span><span id="a11y-line-height-val" style="font-family: var(--font-mono); color: var(--accent-cyan);">1.6</span></div>
+          <input type="range" id="a11y-line-height" min="1.4" max="2.0" step="0.1" value="1.6" class="a11y-slider" />
+        </div>
+        <div class="a11y-group">
+          <div class="a11y-label"><span>↔️ Letter Spacing</span><span id="a11y-letter-spacing-val" style="font-family: var(--font-mono); color: var(--accent-cyan);">0px</span></div>
+          <input type="range" id="a11y-letter-spacing" min="0" max="3" step="0.5" value="0" class="a11y-slider" />
+        </div>
+        <div class="a11y-group">
+          <div class="a11y-label"><span>🎨 Contrast &amp; Colorblind Themes</span></div>
+          <select id="a11y-theme-select" class="a11y-select">
+            <option value="default">Dark Engineering (Default)</option>
+            <option value="high-contrast-gold">High Contrast Black &amp; Gold</option>
+            <option value="clean-light">Clean Light Mode</option>
+            <option value="colorblind-safe">Colorblind-Safe Circuit Palette</option>
+          </select>
+        </div>
+        <button id="a11y-reset-prefs" class="btn btn-secondary" style="padding: 8px; font-size: 0.82rem; margin-top: 10px;">🔄 Reset to Default Theme</button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="../../shared/js/accessibility-engine.js"></script>
+  <script src="../../shared/js/presentation-engine.js"></script>
+  <script src="../../shared/js/self-check.js"></script>
+  <script src="../../shared/js/timer.js"></script>
+
+  <script>
+    let srStages = 2;
+    let srDataIn = 1;
+    let srBits = [0, 0, 0, 0];
+    let srPulses = 0;
+
+    function setShiftStages(stages) {
+      srStages = stages;
+      srBits = [0, 0, 0, 0];
+      srPulses = 0;
+      const b2 = document.getElementById('sr-mode-2');
+      const b4 = document.getElementById('sr-mode-4');
+      if (b2 && b4) {
+        b2.className = stages === 2 ? 'btn btn-primary' : 'btn btn-secondary';
+        b4.className = stages === 4 ? 'btn btn-primary' : 'btn btn-secondary';
+      }
+      document.querySelectorAll('.sr-stage4').forEach(el => {
+        el.style.display = stages === 4 ? '' : 'none';
+      });
+      updateShiftUI();
+    }
+
+    function toggleShiftData() {
+      srDataIn = srDataIn ? 0 : 1;
+      const btn = document.getElementById('sr-data-btn');
+      if (btn) btn.textContent = `Data In: ${srDataIn}`;
+    }
+
+    function pulseShift() {
+      srBits = [srDataIn, srBits[0], srBits[1], srBits[2]];
+      srPulses++;
+      updateShiftUI();
+    }
+
+    function clearShift() {
+      srBits = [0, 0, 0, 0];
+      srPulses = 0;
+      updateShiftUI();
+    }
+
+    function updateShiftUI() {
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`sr-q${i}`);
+        if (el) {
+          el.classList.toggle('one', srBits[i] === 1);
+          const v = el.querySelector('.sr-val');
+          if (v) {
+            v.textContent = srBits[i];
+            v.style.color = srBits[i] === 1 ? '#34d399' : '#94a3b8';
+          }
+        }
+      }
+      const log = document.getElementById('sr-log');
+      const activeBits = srBits.slice(0, srStages).join('');
+      if (log) log.textContent = `${srStages}-Stage Stored Pattern: ${activeBits} (Pulses: ${srPulses})`;
+    }
+
+    function checkPrediction(btn, isCorrect, explanation) {
+      const container = btn.closest('.prediction-box') || btn.parentElement;
+      const allBtns = container.querySelectorAll('.pred-btn');
+      allBtns.forEach(b => b.classList.remove('correct', 'incorrect'));
+      btn.classList.add(isCorrect ? 'correct' : 'incorrect');
+      let fb = container.querySelector('.prediction-feedback');
+      if (!fb) {
+        fb = document.createElement('div');
+        fb.className = 'prediction-feedback';
+        fb.style.marginTop = '10px'; fb.style.padding = '10px 14px';
+        fb.style.borderRadius = '8px'; fb.style.fontSize = '0.84rem'; fb.style.lineHeight = '1.45';
+        container.appendChild(fb);
+      }
+      fb.style.display = 'block';
+      fb.style.background = isCorrect ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.15)';
+      fb.style.border = isCorrect ? '1px solid #10b981' : '1px solid #ef4444';
+      fb.style.color = isCorrect ? '#34d399' : '#fca5a5';
+      fb.innerHTML = `<strong>${isCorrect ? 'Spot on!' : 'Not quite.'}</strong> ${explanation}`;
+      if (window.renderMathInElement) {
+        renderMathInElement(fb, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateShiftUI();
+    });
+  </script>
+</body>
+
+</html>
